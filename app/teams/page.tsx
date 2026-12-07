@@ -1,16 +1,37 @@
 import { getTeam } from '@/lib/football-api';
-// 球隊頁：/teams?id=57（阿仙奴示例）。輸入球隊 ID 即可查閱。
+import TeamPicker from '@/components/TeamPicker';
+import TeamCrest from '@/components/TeamCrest';
+import PlayerAvatar from '@/components/PlayerAvatar';
+
+// 球隊頁：先顯示熱門球隊選擇器，撳邊隊就睇邊隊；
+// 亦支援舊有網址 ?id=球隊編號（例：阿仙奴 57、曼城 65、皇馬 86）。
 export default async function TeamsPage({ searchParams }: { searchParams: { id?: string } }) {
-  const id = Number(searchParams.id ?? 57);
+  const idParam = searchParams.id;
+  const id = idParam ? Number(idParam) : NaN;
   let team: any = null; let error = '';
-  try { team = await getTeam(id); } catch (e: any) { error = e.message; }
-  if (error) return <p className="rounded bg-amber-100 p-4 text-sm">未能載入球隊：{error}。請在網址加 ?id=球隊編號（例：阿仙奴 57、曼城 65、皇馬 86）。</p>;
+  if (idParam) {
+    try { team = await getTeam(id); } catch (e: any) { error = e.message; }
+  }
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">{team.name} <span className="text-sm font-normal text-gray-500">{team.area?.name} · 成立 {team.founded ?? '—'}</span></h1>
-      <p className="text-sm text-gray-500">主場：{team.venue ?? '—'} · 教練：{team.coach?.name ?? '—'}</p>
-      <h2 className="font-bold">球員陣容</h2>
-      <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} className="rounded bg-white p-3 shadow-sm">{p.name} <span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></a>)}</div>
+      <h1 className="text-xl font-bold">球隊</h1>
+      <TeamPicker basePath="/teams" selectedId={Number.isNaN(id) ? undefined : id} />
+      {error && <p className="rounded bg-amber-100 p-4 text-sm">未能載入球隊：{error}。請在上面選擇另一支球隊。</p>}
+      {!idParam && !error && <p className="rounded bg-white p-4 text-sm text-gray-500">請在上面選擇一支球隊，查看陣容同球員。</p>}
+      {team && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 rounded bg-white p-4 shadow-sm">
+            <TeamCrest src={team.crest} name={team.name} size={56} />
+            <div>
+              <h2 className="text-xl font-bold">{team.name}</h2>
+              <p className="text-sm text-gray-500">{team.area?.name} · 成立 {team.founded ?? '—'}</p>
+              <p className="text-sm text-gray-500">主場：{team.venue ?? '—'} · 教練：{team.coach?.name ?? '—'}</p>
+            </div>
+          </div>
+          <h3 className="font-bold">球員陣容</h3>
+          <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} className="flex items-center gap-3 rounded bg-white p-3 shadow-sm"><PlayerAvatar name={p.name} size={36} /><span><span className="block font-medium">{p.name}</span><span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></span></a>)}</div>
+        </div>
+      )}
     </div>
   );
 }
