@@ -12,7 +12,7 @@ export default async function LeaguesPage({ searchParams }: { searchParams: { co
   try {
     if ((league as any).local) throw new Error('本地聯賽需另接數據源');
     const table = await getStandings(code);
-    rows = table.map((t: any) => ({ team: t.team.shortName ?? t.team.name, crest: t.team.crest ?? null, played: t.playedGames, won: t.won, drawn: t.draw, lost: t.lost, gf: t.goalsFor, ga: t.goalsAgainst, gd: t.goalDifference, points: t.points }));
+    rows = table.map((t: any) => ({ team: t.team.shortName ?? t.team.name, teamId: t.team.id ?? null, shortName: t.team.shortName ?? null, crest: t.team.crest ?? null, played: t.playedGames, won: t.won, drawn: t.draw, lost: t.lost, gf: t.goalsFor, ga: t.goalsAgainst, gd: t.goalDifference, points: t.points }));
   } catch {
     if (code === 'HKPL') {
       rows = SAMPLE_HKPL_STANDINGS;

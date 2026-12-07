@@ -6,10 +6,12 @@ const KEY = process.env.FOOTBALL_DATA_API_KEY;
 
 async function fd(path: string) {
   if (!KEY) throw new Error('未設定 FOOTBALL_DATA_API_KEY，請參考 README 設定 .env.local');
+  // 快取策略（慳免費額度，每分鐘 10 次）：
+  // 即時賽事 10 秒；陣容 / 球員 / 聯賽球隊名單等少變數據 3600 秒；其他 60 秒。
+  const revalidate = path.includes('/matches') ? 10 : (path.includes('/teams') || path.startsWith('/persons/') || path.includes('/competitions/')) ? 3600 : 60;
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'X-Auth-Token': KEY },
-    // 即時賽事用短快取；排行榜用較長快取，減省免費額度
-    next: { revalidate: path.includes('/matches') ? 10 : 60 },
+    next: { revalidate },
   });
   if (!res.ok) throw new Error(`football-data.org ${res.status}: ${await res.text()}`);
   return res.json();
@@ -28,6 +30,20 @@ export async function getLiveMatches(): Promise<Match[]> {
   const data = await fd('/matches?status=LIVE,IN_PLAY,PAUSED');
   return data.matches ?? [];
 }
+/** 指定日期賽事（YYYY-MM-DD） */
+export async function getMatchesByDate(date: string): Promise<Match[]> {
+  const data = await fd(`/matches?date=${date}`);
+  return data.matches ?? [];
+}
+/** 單場賽事詳情 */
+export async function getMatch(id: number) {
+  return fd(`/matches/${id}`);
+}
+/** 聯賽射手榜（免費版有提供；失敗時由呼叫處用精選數據代替） */
+export async function getScorers(code: string) {
+  const data = await fd(`/competitions/${code}/scorers`);
+  return data.scorers ?? [];
+}
 /** 指定聯賽即日賽事 */
 export async function getMatchesByCompetition(code: string): Promise<Match[]> {
   const data = await fd(`/competitions/${code}/matches`);
@@ -38,7 +54,19 @@ export async function getStandings(code: string) {
   const data = await fd(`/competitions/${code}/standings`);
   return data.standings?.[0]?.table ?? [];
 }
+/** 聯賽球隊名單（含每隊陣容 squad）—— 一個請求攞晒成個聯賽，
+ * 唔使逐隊打 /teams/{id}，唔會爆免費版每分鐘 10 次上限。
+ * 例：/competitions/PL/teams 一次過攞 20 隊英超 + 全部球員。 */
+export async function getCompetitionTeams(code: string) {
+  const data = await fd(`/competitions/${code}/teams`);
+  return data.teams ?? [];
+}
 /** 球隊詳情 + 球員（陣容） */
 export async function getTeam(id: number) { return fd(`/teams/${id}`); }
 /** 球員詳情 */
 export async function getPerson(id: number) { return fd(`/persons/${id}`); }
+/** 球員近期比賽（免費版未必提供，呼叫失敗時由呼叫處顯示「未有數據」） */
+export async function getPersonMatches(id: number) {
+  const data = await fd(`/persons/${id}/matches`);
+  return data.matches ?? [];
+}
