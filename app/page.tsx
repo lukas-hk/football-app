@@ -1,44 +1,97 @@
 import Link from 'next/link';
 import { LEAGUES } from '@/lib/leagues';
-import { SAMPLE_NEWS } from '@/lib/sample-data';
+import { fetchNews, type NewsItem } from '@/lib/news';
 import { getMatchesByDate } from '@/lib/football-api';
+import { hkToday, hkDateTime } from '@/lib/time';
 import MatchCard from '@/components/MatchCard';
+import SectionTitle from '@/components/SectionTitle';
 
-// 首頁（懂球帝式）：新聞頻道（頭條 / 轉會 / 深度）+ 今日重要賽事 + 熱門聯賽。
-// 新聞現階段為已標示的示範資料，接通新聞來源後替換；
-// 今日賽事來自 football-data.org 即時數據。
+// 首頁（懂球帝式）：真新聞頻道（頭條 / 轉會 / 深度）+ 今日重要賽事 + 熱門聯賽。
+// 新聞來自體路 / BBC / ESPN 真實 RSS（英文翻譯成香港繁體）；
+// 頻道按標題關鍵詞分類：轉會（轉會 / 簽約 / 加盟 / transfer / sign）、
+// 深度（分析 / 專訪 / 點解 / 拆解 / analysis / interview），其餘歸頭條。
+// 全部來源失敗時顯示「暫時未能取得即時新聞」，絕不以示範資料充當真新聞。
 const CHANNELS = ['頭條', '轉會', '深度'] as const;
 
-function hkToday(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+function isTransfer(t: string): boolean {
+  return /轉會|簽約|加盟|續約|外借|收購|transfer|sign|signing|joins|deal|bid/i.test(t);
+}
+function isDepth(t: string): boolean {
+  return /分析|專訪|點解|拆解|評論|背後|專欄|analysis|interview|opinion|explained|tactics/i.test(t);
+}
+function filterByChannel(items: NewsItem[], channel: string): NewsItem[] {
+  if (channel === '轉會') return items.filter((n) => isTransfer(n.title) || isTransfer(n.originalTitle ?? ''));
+  if (channel === '深度') return items.filter((n) => isDepth(n.title) || isDepth(n.originalTitle ?? ''));
+  return items.filter((n) => !isTransfer(n.title) && !isDepth(n.title));
 }
 
 export default async function Home({ searchParams }: { searchParams: { channel?: string } }) {
   const channel = CHANNELS.includes(searchParams.channel as any) ? searchParams.channel! : '頭條';
-  const news = SAMPLE_NEWS.filter((n) => n.channel === channel);
+  let news: NewsItem[] = [];
+  let newsError = false;
+  try {
+    news = await fetchNews();
+  } catch {
+    newsError = true;
+  }
+  const shown = filterByChannel(news, channel);
   let matches: any[] = [];
-  try { matches = await getMatchesByDate(hkToday()); } catch { matches = []; }
+  try {
+    matches = await getMatchesByDate(hkToday());
+  } catch {
+    matches = [];
+  }
   return (
     <div className="space-y-6">
-      <section className="rounded bg-white p-4 shadow-sm"><h1 className="text-2xl font-bold">球神</h1><p className="text-sm text-gray-500">即時比分、積分榜、新聞 — 全部香港繁體</p></section>
-
-      <section>
-        <div className="mb-2 flex gap-1 rounded bg-white p-1 shadow-sm">
-          {CHANNELS.map((c) => (
-            <Link key={c} href={`/?channel=${c}`} className={`flex-1 rounded px-2 py-2 text-center text-sm font-bold ${c === channel ? 'bg-primary text-white' : 'text-gray-600'}`}>{c}</Link>
-          ))}
-        </div>
-        <p className="mb-2 text-xs text-amber-700">以下為示範資料，接通新聞來源後會替換。</p>
-        <div className="space-y-2">{news.map((n) => <article key={n.id} className="rounded bg-white p-3 shadow-sm"><span className="text-xs text-primary">{n.tag}</span><h3 className="font-medium">{n.title}</h3><p className="text-xs text-gray-500">{n.source} · {n.time}</p></article>)}</div>
+      <section className="rounded-xl bg-white p-4 shadow-sm">
+        <h1 className="text-2xl font-extrabold text-ink">球神</h1>
+        <p className="text-sm text-muted">即時比分、積分榜、新聞 — 全部香港繁體 · 所有時間均為香港時間</p>
       </section>
 
       <section>
-        <div className="mb-2 flex items-center justify-between"><h2 className="font-bold">今日重要賽事</h2><Link href="/matches" className="text-sm text-primary">比賽中心 →</Link></div>
-        {matches.length === 0 && <p className="rounded bg-white p-4 text-sm text-gray-500">今日暫無進行中 / 已排賽事（或未設定 API 金鑰）。</p>}
+        <div className="mb-2 flex gap-1 rounded-xl bg-white p-1 shadow-sm">
+          {CHANNELS.map((c) => (
+            <Link key={c} href={`/?channel=${c}`} className={`flex-1 rounded-lg px-2 py-2 text-center text-sm font-bold ${c === channel ? 'bg-primary text-white' : 'text-gray-600'}`}>{c}</Link>
+          ))}
+        </div>
+        {newsError || news.length === 0 ? (
+          <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">暫時未能取得即時新聞（各新聞來源暫時未能連接），請稍後再試。</p>
+        ) : shown.length === 0 ? (
+          <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">呢個頻道暫時未有相關新聞，試下其他頻道。</p>
+        ) : (
+          <div className="space-y-2">
+            {shown.slice(0, 6).map((n, i) => (
+              <article key={n.link} className={`rounded-xl bg-white p-3 shadow-sm ${i === 0 ? 'border-l-4 border-primary' : ''}`}>
+                <a href={n.link} target="_blank" rel="noopener noreferrer" className="block">
+                  <span className="text-xs font-bold text-primary">{n.source}</span>
+                  <h3 className={`mt-0.5 font-extrabold text-ink ${i === 0 ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
+                  {n.translated && n.originalTitle && <p className="mt-0.5 text-xs text-muted">原文：{n.originalTitle}</p>}
+                  <p className="mt-1 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)}</p>
+                </a>
+              </article>
+            ))}
+          </div>
+        )}
+        <p className="mt-2 text-right text-sm"><Link href="/news" className="font-bold text-primary">更多新聞 →</Link></p>
+      </section>
+
+      <section>
+        <SectionTitle right={<Link href="/matches" className="text-sm font-bold text-primary">比賽中心 →</Link>}>今日重要賽事</SectionTitle>
+        {matches.length === 0 && <p className="rounded-xl bg-white p-4 text-sm text-muted shadow-sm">今日暫無進行中 / 已排賽事（或未設定 API 金鑰）。</p>}
         <div className="space-y-2">{matches.slice(0, 5).map((m: any) => <MatchCard key={m.id} m={m} />)}</div>
       </section>
 
-      <section><h2 className="mb-2 font-bold">熱門聯賽</h2><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{LEAGUES.map((l) => <Link key={l.code} href={`/leagues?code=${l.code}`} className="rounded bg-white p-3 text-center shadow-sm">{l.name}<div className="text-xs text-gray-500">{l.country}</div></Link>)}</div></section>
+      <section>
+        <SectionTitle>熱門聯賽</SectionTitle>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {LEAGUES.map((l) => (
+            <Link key={l.code} href={`/leagues?code=${l.code}`} className="rounded-xl bg-white p-3 text-center shadow-sm">
+              <span className="font-bold text-ink">{l.name}</span>
+              <div className="text-xs text-muted">{l.country}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

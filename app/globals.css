@@ -1,4 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { font-family: -apple-system, 'PingFang HK', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif; }
+
+/* 球神設計系統（取自 Muse 託管版，2026-12-08 驗證）：
+   底色 #f2f5f2、深綠 #075c31、主綠 #0a7a42、直播紅 #e60023、
+   金色 #c98a00 只用於收藏星、文字 #17211a、次要文字 #68766c、分隔線 #e2eae3。 */
+body {
+  font-family: 'PingFang HK', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
+  background-color: #f2f5f2;
+  color: #17211a;
+}
+
+/* 比分 / 積分用等寬數字，更新時唔會跳位 */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* 橫向捲動列隱藏捲軸 */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* 直播中白點閃爍 */
+@keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.live-dot { animation: live-blink 1.2s ease-in-out infinite; }
+
+/* 積分榜變動行閃一下 */
+@keyframes row-flash { 0% { background-color: #fff7cc; } 100% { background-color: transparent; } }
+.row-flash { animation: row-flash 2s ease-out; }

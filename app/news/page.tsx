@@ -1,6 +1,54 @@
-import { SAMPLE_NEWS } from '@/lib/sample-data';
-// 新聞頁：現階段顯示已標示的示範新聞。
-// 正式上線建議接：球會 / 聯賽官方 RSS、或 The Guardian / BBC Sport RSS（經伺服器抓取並翻譯/摘要），切勿直接盜用付費內容。
-export default function NewsPage() {
-  return (<div className="space-y-2"><h1 className="text-xl font-bold">足球新聞</h1><p className="text-xs text-amber-700">以下為示範資料，接通新聞來源後替換。</p>{SAMPLE_NEWS.map(n => <article key={n.id} className="rounded bg-white p-3 shadow-sm"><span className="text-xs text-primary">{n.tag}</span><h3 className="font-medium">{n.title}</h3><p className="text-xs text-gray-500">{n.source} · {n.time}</p></article>)}</div>);
+import { fetchNews, type NewsItem } from '@/lib/news';
+import { hkDateTime } from '@/lib/time';
+import SectionTitle from '@/components/SectionTitle';
+
+// 新聞頁：真新聞（體路原文；BBC / ESPN 翻譯成香港繁體，附英文原文）。
+// 全部來源失敗時顯示「暫時未能取得即時新聞」，絕不以示範資料充當真新聞。
+function NewsCard({ n, big }: { n: NewsItem; big?: boolean }) {
+  return (
+    <article className={`rounded-xl bg-white p-4 shadow-sm ${big ? 'border-l-4 border-primary' : ''}`}>
+      <a href={n.link} target="_blank" rel="noopener noreferrer" className="block">
+        <span className="text-xs font-bold text-primary">{n.source}</span>
+        <h3 className={`mt-1 font-extrabold text-ink ${big ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
+        {n.translated && n.originalTitle && (
+          <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
+        )}
+        {!n.translated && n.originalTitle && n.originalTitle !== n.title && (
+          <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
+        )}
+        {n.excerpt && <p className="mt-2 text-sm text-gray-600">{n.excerpt}</p>}
+        <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入原文 →</p>
+      </a>
+    </article>
+  );
+}
+
+export default async function NewsPage() {
+  let items: NewsItem[] = [];
+  let error = '';
+  try {
+    items = await fetchNews();
+  } catch (e: any) {
+    error = e.message;
+  }
+  return (
+    <div className="space-y-3">
+      <SectionTitle>足球新聞</SectionTitle>
+      <p className="text-xs text-muted">真新聞：體路原文顯示；BBC 體育 / ESPN 翻譯成香港繁體中文，附英文原文及來源連結。</p>
+      {error && <p className="rounded-xl bg-amber-100 p-4 text-sm">未能載入新聞：{error}</p>}
+      {!error && items.length === 0 && (
+        <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">
+          暫時未能取得即時新聞（各新聞來源暫時未能連接），請稍後再試。
+        </p>
+      )}
+      {items.length > 0 && (
+        <div className="space-y-2">
+          <NewsCard n={items[0]} big />
+          {items.slice(1).map((n) => (
+            <NewsCard key={n.link} n={n} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

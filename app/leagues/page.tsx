@@ -1,10 +1,13 @@
 import { LEAGUES } from '@/lib/leagues';
 import { getStandings } from '@/lib/football-api';
 import StandingsTable from '@/components/StandingsTable';
+import StandingsLive from '@/components/StandingsLive';
+import SectionTitle from '@/components/SectionTitle';
 import { SAMPLE_HKPL_STANDINGS, SAMPLE_STANDINGS } from '@/lib/sample-data';
 
 // 聯賽頁：?code=PL 等。港超聯（HKPL）不在 football-data.org 免費版，
 // 會顯示提示並以真實港超球隊名的示範榜作佔位，部署後可接港超官方 / 其他本地數據源替換。
+// 其他聯賽用 StandingsLive：首屏顯示伺服器榜，之後每 15 秒輪詢更新，積分變動行會閃一下。
 export default async function LeaguesPage({ searchParams }: { searchParams: { code?: string } }) {
   const code = searchParams.code ?? 'PL';
   const league = LEAGUES.find(l => l.code === code) ?? LEAGUES[0];
@@ -24,10 +27,16 @@ export default async function LeaguesPage({ searchParams }: { searchParams: { co
   }
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">{league.name} 積分榜</h1>
-      <div className="flex flex-wrap gap-2">{LEAGUES.map(l => <a key={l.code} href={`/leagues?code=${l.code}`} className={`rounded px-3 py-1 text-sm ${l.code === code ? 'bg-primary text-white' : 'bg-white'}`}>{l.name}</a>)}</div>
-      <StandingsTable rows={rows} note={note} />
-      <p className="text-xs text-gray-500">積分榜會隨賽果即時重計：賽事完結後，重新載入 / 輪詢即顯示新排名。</p>
+      <SectionTitle>{league.name} 積分榜</SectionTitle>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+        {LEAGUES.map(l => <a key={l.code} href={`/leagues?code=${l.code}`} className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${l.code === code ? 'bg-primary text-white' : 'bg-white shadow-sm'}`}>{l.name}</a>)}
+      </div>
+      {(league as any).local ? (
+        <StandingsTable rows={rows} note={note} />
+      ) : (
+        <StandingsLive code={code} initialRows={rows} note={note} />
+      )}
+      <p className="text-xs text-muted">積分榜會隨賽果即時重計：賽事完結後，重新載入 / 輪詢即顯示新排名。撳球隊旁邊的 ☆ 可關注球隊。</p>
     </div>
   );
 }

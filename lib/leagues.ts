@@ -1,12 +1,24 @@
-// football-data.org 聯賽代碼（免費版覆蓋以下聯賽；港超不在此 API 內，見下方註解）
+// 聯賽列表（顯示順序 = 頂部膠囊列順序）。
+// football-data.org 免費版覆蓋其中大部分；港超不在此 API 內（見 local 註解），
+// 部分小聯賽免費版未必覆蓋，呼叫失敗時頁面會顯示已標示的示範 / 未有數據提示。
 export const LEAGUES = [
+  { id: 'HKPL', code: 'HKPL', name: '港超聯', nameEn: 'Hong Kong Premier League', country: '香港', local: true },
   { id: 'PL', code: 'PL', name: '英超', nameEn: 'Premier League', country: '英格蘭' },
   { id: 'PD', code: 'PD', name: '西甲', nameEn: 'La Liga', country: '西班牙' },
-  { id: 'SA', code: 'SA', name: '意甲', nameEn: 'Serie A', country: '意大利' },
   { id: 'BL1', code: 'BL1', name: '德甲', nameEn: 'Bundesliga', country: '德國' },
+  { id: 'SA', code: 'SA', name: '意甲', nameEn: 'Serie A', country: '意大利' },
   { id: 'FL1', code: 'FL1', name: '法甲', nameEn: 'Ligue 1', country: '法國' },
   { id: 'CL', code: 'CL', name: '歐聯', nameEn: 'UEFA Champions League', country: '歐洲' },
+  { id: 'EL', code: 'EL', name: '歐霸', nameEn: 'UEFA Europa League', country: '歐洲' },
+  { id: 'DED', code: 'DED', name: '荷甲', nameEn: 'Eredivisie', country: '荷蘭' },
+  { id: 'PPL', code: 'PPL', name: '葡超', nameEn: 'Primeira Liga', country: '葡萄牙' },
+  { id: 'SPL', code: 'SPL', name: '蘇超', nameEn: 'Scottish Premiership', country: '蘇格蘭' },
+  { id: 'TSL', code: 'TSL', name: '土超', nameEn: 'Süper Lig', country: '土耳其' },
+  { id: 'J1', code: 'J1', name: '日職', nameEn: 'J1 League', country: '日本' },
+  { id: 'MLS', code: 'MLS', name: '美職', nameEn: 'Major League Soccer', country: '美國' },
   { id: 'WC', code: 'WC', name: '世界盃', nameEn: 'FIFA World Cup', country: '全球' },
-  { id: 'HKPL', code: 'HKPL', name: '港超聯', nameEn: 'Hong Kong Premier League', country: '香港', local: true },
 ] as const;
 export type LeagueCode = (typeof LEAGUES)[number]['code'];
+
+/** 頂部膠囊列的 14 個聯賽（不包括世界盃）。 */
+export const CAPSULE_LEAGUES = LEAGUES.slice(0, 14);

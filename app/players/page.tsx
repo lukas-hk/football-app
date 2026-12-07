@@ -2,11 +2,13 @@ import { getPerson, getPersonMatches, getTeam, getCompetitionTeams } from '@/lib
 import { zhName } from '@/lib/player-names';
 import { zhTeamName } from '@/lib/team-names';
 import { getStarPlayer } from '@/lib/star-players';
+import { hkDate } from '@/lib/time';
 import TeamPicker from '@/components/TeamPicker';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
 import PlayerAvatar from '@/components/PlayerAvatar';
 import PlayerDirectorySearch from '@/components/PlayerDirectorySearch';
+import SectionTitle from '@/components/SectionTitle';
 
 function ageFromDob(dob?: string): string {
   if (!dob) return '—';
@@ -124,7 +126,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
               ) : (
                 matches.slice(0, 10).map((m: any) => (
                   <div key={m.id} className="rounded bg-white p-3 text-sm shadow-sm">
-                    <div className="text-xs text-gray-500">{m.competition?.name} · {new Date(m.utcDate).toLocaleDateString('zh-HK')}</div>
+                    <div className="text-xs text-gray-500">{m.competition?.name} · 香港時間 {hkDate(m.utcDate)}</div>
                     <div className="mt-1 flex items-center justify-between">
                       <span className="flex items-center gap-2"><TeamCrest src={m.homeTeam?.crest} name={m.homeTeam?.name ?? ''} size={20} /><TeamName id={m.homeTeam?.id} name={m.homeTeam?.name} shortName={m.homeTeam?.shortName} /></span>
                       <b>{m.score?.fullTime?.home ?? '-'} : {m.score?.fullTime?.away ?? '-'}</b>
@@ -172,7 +174,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
     if (!team) return <div className="space-y-4"><TeamPicker basePath="/players" selectedId={Number(teamId)} /><p className="rounded bg-amber-100 p-4 text-sm">未能載入該隊陣容，請選擇另一支球隊。</p></div>;
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">球員</h1>
+        <SectionTitle>球員</SectionTitle>
         <TeamPicker basePath="/players" selectedId={Number(teamId)} />
         <div className="flex items-center gap-3 rounded bg-white p-4 shadow-sm">
           <TeamCrest src={team.crest} name={team.name} size={48} />
@@ -208,7 +210,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
     const pickerTeams = groups.map((g) => ({ id: g.id, name: g.zh, nameEn: g.en, crest: g.crest }));
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">球員 <span className="text-sm font-normal text-gray-500">英超全部球員名錄</span></h1>
+        <SectionTitle>球員 <span className="text-sm font-normal text-muted">英超全部球員名錄</span></SectionTitle>
         <TeamPicker basePath="/players" teams={pickerTeams} />
         <PlayerDirectorySearch total={total} />
         {groups.map((g) => (
@@ -243,7 +245,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
   } catch {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-bold">球員</h1>
+        <SectionTitle>球員</SectionTitle>
         <TeamPicker basePath="/players" />
         <p className="rounded bg-amber-100 p-4 text-sm">暫未能載入英超球員名錄（可能未設定 API 金鑰或額度已用完），請稍後再試；或直接在網址加 ?id=球員編號。</p>
       </div>

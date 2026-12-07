@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { getStandings, getScorers } from '@/lib/football-api';
 import { CURATED_SCORERS } from '@/lib/scorers';
 import { zhName } from '@/lib/player-names';
-import StandingsTable from '@/components/StandingsTable';
+import StandingsLive from '@/components/StandingsLive';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
+import SectionTitle from '@/components/SectionTitle';
 
 // 數據中心（懂球帝式）：積分榜 / 射手榜 / 助攻榜。
 // 積分榜與射手榜優先用 football-data.org 即時數據；
@@ -38,7 +39,7 @@ export default async function DataPage({ searchParams }: { searchParams: { tab?:
       note = '⚠️ 示範資料：未能取得即時積分榜（可能未設定 API 金鑰，或此聯賽不在免費版覆蓋範圍）。';
       rows = [];
     }
-    body = rows.length ? <StandingsTable rows={rows} note={note} /> : <p className="rounded bg-amber-100 p-4 text-sm">{note || '暫未有積分榜數據。'}</p>;
+    body = rows.length ? <StandingsLive code={code} initialRows={rows} note={note} /> : <p className="rounded bg-amber-100 p-4 text-sm">{note || '暫未有積分榜數據。'}</p>;
   } else if (tab === '射手榜') {
     const curated = CURATED_SCORERS[code];
     let scorers: any[] = [];
@@ -121,7 +122,7 @@ export default async function DataPage({ searchParams }: { searchParams: { tab?:
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">數據中心</h1>
+      <SectionTitle>數據中心</SectionTitle>
       <div className="flex gap-1 rounded bg-white p-1 shadow-sm">
         {TABS.map((t) => (
           <Link key={t} href={href(t, code)} className={`flex-1 rounded px-2 py-2 text-center text-sm font-bold ${t === tab ? 'bg-primary text-white' : 'text-gray-600'}`}>{t}</Link>

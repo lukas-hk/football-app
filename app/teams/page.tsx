@@ -6,6 +6,7 @@ import TeamPicker from '@/components/TeamPicker';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
 import PlayerAvatar from '@/components/PlayerAvatar';
+import SectionTitle from '@/components/SectionTitle';
 
 // 球隊頁：先顯示英超 20 隊 + 其他熱門球隊選擇器，撳邊隊就睇邊隊；
 // 亦支援舊有網址 ?id=球隊編號（例：阿仙奴 57、曼城 65、皇馬 86）。
@@ -29,7 +30,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: { id?:
   } catch { /* 攞唔到英超名單時用預設熱門隊 */ }
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">球隊</h1>
+      <SectionTitle>球隊</SectionTitle>
       <TeamPicker basePath="/teams" selectedId={Number.isNaN(id) ? undefined : id} teams={pickerTeams} />
       {error && <p className="rounded bg-amber-100 p-4 text-sm">未能載入球隊：{error}。請在上面選擇另一支球隊。</p>}
       {!idParam && !error && <p className="rounded bg-white p-4 text-sm text-gray-500">請在上面選擇一支球隊，查看陣容同球員。</p>}
