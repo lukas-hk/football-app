@@ -3,7 +3,7 @@
 // 頁面會顯示友善提示 + 原文連結作後備。
 // 翻譯沿用 lib/news.ts 的免費 Google 端點 + 香港用詞修正 + 球員/球隊中文名對照，
 // 文章全文經記憶體快取 1 小時，唔會每次開啟都重抓重譯。
-import { translateToZhHK, type NewsItem } from '@/lib/news';
+import { translateToZhHK, hkFix, type NewsItem } from '@/lib/news';
 
 export type ArticleImage = { url: string; alt: string };
 
@@ -288,11 +288,12 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
   if (images.length === 0 && item.image) images.push({ url: item.image, alt: '' });
 
   if (lang === 'zh') {
+    // 中文原文一樣要過 hkFix：內地來源文章會有「梅西」「阿森納」等內地用詞。
     const article: Article = {
-      title: displayTitle,
+      title: hkFix(displayTitle),
       originalTitle: null,
       translated: false,
-      paragraphs,
+      paragraphs: paragraphs.map(hkFix),
       images,
       source: item.source,
       sourceEn: item.sourceEn,
