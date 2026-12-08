@@ -62,12 +62,12 @@ export default async function Home({ searchParams }: { searchParams: { channel?:
           <div className="space-y-2">
             {shown.slice(0, 6).map((n, i) => (
               <article key={n.link} className={`rounded-xl bg-white p-3 shadow-sm ${i === 0 ? 'border-l-4 border-primary' : ''}`}>
-                <a href={n.link} target="_blank" rel="noopener noreferrer" className="block">
+                <Link href={`/news/${n.id}`} className="block">
                   <span className="text-xs font-bold text-primary">{n.source}</span>
                   <h3 className={`mt-0.5 font-extrabold text-ink ${i === 0 ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
                   {n.translated && n.originalTitle && <p className="mt-0.5 text-xs text-muted">原文：{n.originalTitle}</p>}
-                  <p className="mt-1 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)}</p>
-                </a>
+                  <p className="mt-1 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+                </Link>
               </article>
             ))}
           </div>

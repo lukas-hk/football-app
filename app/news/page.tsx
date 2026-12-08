@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { fetchNews, type NewsItem } from '@/lib/news';
 import { hkDateTime } from '@/lib/time';
 import SectionTitle from '@/components/SectionTitle';
@@ -7,7 +8,7 @@ import SectionTitle from '@/components/SectionTitle';
 function NewsCard({ n, big }: { n: NewsItem; big?: boolean }) {
   return (
     <article className={`rounded-xl bg-white p-4 shadow-sm ${big ? 'border-l-4 border-primary' : ''}`}>
-      <a href={n.link} target="_blank" rel="noopener noreferrer" className="block">
+      <Link href={`/news/${n.id}`} className="block">
         <span className="text-xs font-bold text-primary">{n.source}</span>
         <h3 className={`mt-1 font-extrabold text-ink ${big ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
         {n.translated && n.originalTitle && (
@@ -17,8 +18,8 @@ function NewsCard({ n, big }: { n: NewsItem; big?: boolean }) {
           <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
         )}
         {n.excerpt && <p className="mt-2 text-sm text-gray-600">{n.excerpt}</p>}
-        <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入原文 →</p>
-      </a>
+        <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+      </Link>
     </article>
   );
 }

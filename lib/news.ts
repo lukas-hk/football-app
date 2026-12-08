@@ -4,10 +4,12 @@
 // 連同 RSS 結果快取（Next revalidate 900 秒 + 翻譯記憶體快取），
 // 絕不在每次頁面載入時重新翻譯。
 // 所有新聞失敗時回傳空陣列，頁面顯示「暫時未能取得即時新聞」，絕不以示範資料充當真新聞。
+import { createHash } from 'crypto';
 import { ZH_NAMES_MAP } from '@/lib/player-names';
 import { SEARCHABLE_TEAMS } from '@/lib/team-names';
 
 export type NewsItem = {
+  id: string; // 連結的穩定 hash（供站內閱讀 /news/[id] 用）
   title: string; // 顯示標題（香港繁體中文）
   originalTitle?: string | null; // 英文原文（翻譯後才有）
   translated: boolean;
@@ -30,6 +32,19 @@ const FEEDS: { url: string; source: string; sourceEn: string; lang: 'zh' | 'en';
 
 const MAX_ITEMS = 15;
 const REVALIDATE_S = 900;
+
+// ── 賭波內容過濾：本 App 絕不提供任何賠率或博彩內容，
+//    標題 / 摘要 / 來源含有以下字詞的新聞一律唔顯示 ──
+const GAMBLING_RE =
+  /賠率|盤口|讓球|波膽|半全場|串關|運彩|投注|下注|賭波|彩票|派彩|貼士|贏錢|獎金|博彩|odds|betting|bookmaker|wager|best bets|accumulator/i;
+export function isGamblingContent(text: string): boolean {
+  return GAMBLING_RE.test(text);
+}
+
+/** 由連結產生穩定 id，供站內閱讀用。 */
+export function newsId(link: string): string {
+  return createHash('sha256').update(link).digest('hex').slice(0, 16);
+}
 
 // ── 小工具 ──
 function stripCdata(s: string): string {
@@ -184,7 +199,10 @@ export async function fetchNews(): Promise<NewsItem[]> {
       }
       const desc = pickTag(xml, 'description') ?? '';
       const pub = pickTag(xml, 'pubDate');
+      // 賭波 / 賠率文章一律過濾，唔入新聞列表。
+      if (isGamblingContent(`${title} ${desc} ${source}`)) continue;
       raw.push({
+        id: newsId(stripTags(link)),
         title: stripTags(title),
         translated: false,
         link: stripTags(link),
