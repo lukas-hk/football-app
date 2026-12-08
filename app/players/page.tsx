@@ -90,7 +90,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
                       {curated.seasons.map((s) => (
                         <tr key={s.season} className="border-b">
                           <td className="py-2">{s.season}</td>
-                          <td><span className="flex items-center gap-2"><TeamCrest src={s.teamId ? `https://crests.football-data.org/${s.teamId}.png` : null} name={s.teamEn} size={22} /><TeamName id={s.teamId} name={s.teamEn} shortName={s.teamEn} /></span></td>
+                          <td><span className="flex items-center gap-2"><TeamCrest src={s.teamId ? `https://crests.football-data.org/${s.teamId}.png` : null} name={s.teamEn} size={22} /><TeamName link id={s.teamId} name={s.teamEn} shortName={s.teamEn} /></span></td>
                           <td>{s.apps ?? '—'}</td>
                           <td className="font-bold">{s.goals ?? '—'}</td>
                           <td>{s.assists ?? '—'}</td>
@@ -109,7 +109,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
                     <tbody>
                       <tr className="border-b">
                         <td className="py-2">2026/27</td>
-                        <td><span className="flex items-center gap-2"><TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={22} /><TeamName id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} /></span></td>
+                        <td><span className="flex items-center gap-2"><TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={22} /><TeamName link id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} /></span></td>
                         <td>—</td><td>—</td><td>—</td><td>—</td>
                       </tr>
                     </tbody>
@@ -147,7 +147,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">年齡</dt><dd className="font-medium">{age}</dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">國籍</dt><dd className="font-medium">{p.nationality ?? '—'}</dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">位置</dt><dd className="font-medium">{p.position ?? '—'}</dd></div>
-                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">現效力球隊</dt><dd className="flex items-center gap-2 font-medium"><TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={20} /><TeamName id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} /></dd></div>
+                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">現效力球隊</dt><dd className="flex items-center gap-2 font-medium"><TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={20} /><TeamName link id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} /></dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">球衣號碼</dt><dd className="font-medium">{p.shirtNumber ?? '—'}</dd></div>
                 {curated && (
                   <>
@@ -180,7 +180,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
           <TeamCrest src={team.crest} name={team.name} size={48} />
           <div><h2 className="text-lg font-bold"><TeamName id={team.id} name={team.name} shortName={team.shortName} /></h2><p className="text-sm text-gray-500">撳球員查看詳情</p></div>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} className="flex items-center gap-3 rounded bg-white p-3 shadow-sm"><PlayerAvatar name={p.name} size={36} /><span><span className="block font-medium">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></span></a>)}</div>
+        <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} aria-label={`睇${zhName(p.name) ?? p.name}球員詳情`} className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"><PlayerAvatar name={p.name} size={36} /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-primary">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></span><span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span></a>)}</div>
       </div>
     );
   }
@@ -211,29 +211,33 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
     return (
       <div className="space-y-4">
         <SectionTitle>球員 <span className="text-sm font-normal text-muted">英超全部球員名錄</span></SectionTitle>
+        <p className="rounded bg-white p-3 text-sm text-muted shadow-sm">👆 撳上面任何一隊，睇嗰隊嘅陣容；撳下面任何一位球員名，就可以入佢嘅詳情（身高、體重、身價、入球助攻）。想直接睇球隊，可以去 <a href="/teams" className="font-bold text-primary underline">球隊頁 →</a></p>
         <TeamPicker basePath="/players" teams={pickerTeams} />
         <PlayerDirectorySearch total={total} />
         {groups.map((g) => (
           <div key={g.id} data-team-group className="space-y-2">
             <div className="flex items-center gap-2">
               <TeamCrest src={g.crest} name={g.en} size={28} />
-              <h2 className="font-bold">{g.zh} <span className="text-xs font-normal text-gray-400">{g.en}</span></h2>
+              <h2 className="font-bold"><a href={`/players?teamId=${g.id}`} className="text-primary hover:underline">{g.zh}</a> <span className="text-xs font-normal text-gray-400">{g.en}</span></h2>
               <span className="text-xs text-gray-500">{g.squad.length} 人</span>
+              <a href={`/players?teamId=${g.id}`} className="text-xs font-bold text-primary">睇全隊 ›</a>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {g.squad.map((p: any) => (
                 <a
                   key={p.id}
                   href={`/players?id=${p.id}`}
+                  aria-label={`睇${p.zh ?? p.name}球員詳情`}
                   data-player
                   data-search={`${p.zh ?? ''} ${p.name} ${g.zh} ${g.en} ${p.position} ${p.nationality}`}
-                  className="flex items-center gap-3 rounded bg-white p-3 shadow-sm"
+                  className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"
                 >
                   <PlayerAvatar name={p.name} size={36} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{p.zh ?? p.name}{p.zh && <span className="ml-1 text-xs font-normal text-gray-400">{p.name}</span>}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium text-primary">{p.zh ?? p.name}{p.zh && <span className="ml-1 text-xs font-normal text-gray-400">{p.name}</span>}</span>
                     <span className="text-xs text-gray-500">{p.position ?? ''}{p.shirtNumber != null ? ` · ${p.shirtNumber} 號` : ''} · {p.nationality ?? ''}</span>
                   </span>
+                  <span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span>
                 </a>
               ))}
             </div>

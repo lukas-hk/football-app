@@ -51,6 +51,27 @@ export default async function Home({ searchParams }: { searchParams: { channel?:
       </section>
 
       <section>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/teams" className="flex min-h-[64px] items-center gap-3 rounded-xl bg-white p-3 shadow-sm active:bg-green-50">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg text-white" aria-hidden>🛡️</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold text-ink">球隊</span>
+              <span className="block text-xs text-muted">撳入去揀球隊睇陣容 ›</span>
+            </span>
+            <span className="shrink-0 text-xl font-bold text-primary" aria-hidden>›</span>
+          </Link>
+          <Link href="/players" className="flex min-h-[64px] items-center gap-3 rounded-xl bg-white p-3 shadow-sm active:bg-green-50">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg text-white" aria-hidden>👤</span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold text-ink">球員</span>
+              <span className="block text-xs text-muted">撳入去揀球員睇詳情 ›</span>
+            </span>
+            <span className="shrink-0 text-xl font-bold text-primary" aria-hidden>›</span>
+          </Link>
+        </div>
+      </section>
+
+      <section>
         <div className="mb-2 flex gap-1 rounded-xl bg-white p-1 shadow-sm">
           {CHANNELS.map((c) => (
             <Link key={c} href={`/?channel=${c}`} className={`flex-1 rounded-lg px-2 py-2 text-center text-sm font-bold ${c === channel ? 'bg-primary text-white' : 'text-gray-600'}`}>{c}</Link>
