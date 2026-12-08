@@ -12,11 +12,11 @@ export const SAMPLE_NEWS = [
   { id: 'n8', title: '深度：耶馬嘅突破點解咁難防？由盤帶節奏講起', source: '示範新聞', time: '9 小時前', tag: '深度', channel: '深度' },
   { id: 'n9', title: '深度：港超聯青訓路向何方？訪問三間球會青訓教練', source: '示範新聞', time: '12 小時前', tag: '深度', channel: '深度' },
 ];
-export const SAMPLE_STANDINGS = [
-  { team: '阿仙奴', played: 10, won: 8, drawn: 1, lost: 1, gf: 24, ga: 8, gd: 16, points: 25 },
-  { team: '曼城', played: 10, won: 7, drawn: 2, lost: 1, gf: 26, ga: 10, gd: 16, points: 23 },
-  { team: '利物浦', played: 10, won: 7, drawn: 1, lost: 2, gf: 22, ga: 11, gd: 11, points: 22 },
-];
+
+// 注意：積分榜示範數據已全部刪除。舊版 SAMPLE_STANDINGS（英超球隊）
+// 會喺 API 失敗時誤顯示喺任何聯賽，包括港超——呢個就係港超榜
+// 顯示阿仙奴嘅 bug 之一。家下 API 攞唔到就顯示「未有數據」提示，
+// 絕不退回其他聯賽嘅榜。港超真實榜見 lib/hkpl-standings.ts。
 
 // 圈子示範帖（未開通資料庫前顯示，介面會標示「示範」）。
 // 正式開通後由 Supabase circle_posts 表提供，見 supabase/circle-posts.sql。
@@ -48,14 +48,3 @@ export const SAMPLE_CIRCLE_POSTS: Record<string, { id: string; author: string; t
     { id: 'c10', author: '英超觀察', time: '30 分鐘前', title: '第 14 輪過後，爭冠形勢點睇？', body: '阿仙奴 31 分領跑，曼城利物浦緊追，邊隊後勁最強？', likes: 44, comments: 26 },
   ],
 };
-export const SAMPLE_HKPL_STANDINGS = [
-  { team: '傑志', played: 10, won: 8, drawn: 1, lost: 1, gf: 24, ga: 8, gd: 16, points: 25 },
-  { team: '理文', played: 10, won: 7, drawn: 2, lost: 1, gf: 22, ga: 9, gd: 13, points: 23 },
-  { team: '東方', played: 10, won: 7, drawn: 1, lost: 2, gf: 20, ga: 11, gd: 9, points: 22 },
-  { team: '大埔', played: 10, won: 6, drawn: 2, lost: 2, gf: 18, ga: 10, gd: 8, points: 20 },
-  { team: '南區', played: 10, won: 5, drawn: 3, lost: 2, gf: 15, ga: 11, gd: 4, points: 18 },
-  { team: '九龍城', played: 10, won: 4, drawn: 2, lost: 4, gf: 14, ga: 15, gd: -1, points: 14 },
-  { team: '北區', played: 10, won: 3, drawn: 2, lost: 5, gf: 11, ga: 16, gd: -5, points: 11 },
-  { team: '流浪', played: 10, won: 2, drawn: 2, lost: 6, gf: 9, ga: 18, gd: -9, points: 8 },
-  { team: '港會', played: 10, won: 0, drawn: 1, lost: 9, gf: 5, ga: 28, gd: -23, points: 1 },
-];

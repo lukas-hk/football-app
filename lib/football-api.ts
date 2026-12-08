@@ -49,8 +49,13 @@ export async function getMatchesByCompetition(code: string): Promise<Match[]> {
   const data = await fd(`/competitions/${code}/matches`);
   return data.matches ?? [];
 }
-/** 積分榜 — 伺服器每次重新計分，不靠前端快取 */
+import { HKPL_STANDINGS_API } from '@/lib/hkpl-standings';
+
+/** 積分榜 — 伺服器每次重新計分，不靠前端快取。
+ * 港超聯（HKPL）不在 football-data.org 免費版覆蓋範圍，絕對唔可以
+ * 向 API 查詢（會失敗）或者退回其他聯賽嘅榜；直接用精選真實榜。 */
 export async function getStandings(code: string) {
+  if (code === 'HKPL') return HKPL_STANDINGS_API;
   const data = await fd(`/competitions/${code}/standings`);
   return data.standings?.[0]?.table ?? [];
 }

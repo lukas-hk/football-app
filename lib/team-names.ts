@@ -275,22 +275,28 @@ const BY_NAME: Record<string, TeamNameInfo> = {
   'Paris FC': { zh: '巴黎 FC', en: 'Paris FC' },
   'Lorient': { zh: '羅連安特', en: 'Lorient' },
   'FC Lorient': { zh: '羅連安特', en: 'Lorient' },
-  // 港超聯（真實球隊名）
+  // 港超聯（真實球隊名，2026-27 全名）
   'Kitchee': { zh: '傑志', en: 'Kitchee' },
   'Lee Man': { zh: '理文', en: 'Lee Man' },
   'Eastern': { zh: '東方', en: 'Eastern' },
   'Eastern Long Lions': { zh: '東方', en: 'Eastern' },
   'Southern': { zh: '南區', en: 'Southern' },
   'Southern District': { zh: '南區', en: 'Southern' },
+  'KC Southern': { zh: '冠忠南區', en: 'KC Southern' },
   'Tai Po': { zh: '大埔', en: 'Tai Po' },
   'Wofoo Tai Po': { zh: '大埔', en: 'Tai Po' },
   'Kowloon City': { zh: '九龍城', en: 'Kowloon City' },
+  'Wofoo Kowloon City': { zh: '和富九龍城', en: 'Kowloon City' },
   'North District': { zh: '北區', en: 'North District' },
   'Northern District': { zh: '北區', en: 'North District' },
+  'Golik North District': { zh: '高力北區', en: 'North District' },
+  'Eastern District': { zh: '東區', en: 'Eastern District' },
   'HKFC': { zh: '港會', en: 'HKFC' },
   'Hong Kong FC': { zh: '港會', en: 'HKFC' },
   'Rangers': { zh: '流浪', en: 'Rangers' },
   'Hong Kong Rangers': { zh: '流浪', en: 'Rangers' },
+  'BC Rangers': { zh: '標準流浪', en: 'BC Rangers' },
+  'Supreme Shatin': { zh: '至尊沙田', en: 'Shatin' },
 };
 
 export function zhTeamName(opts: { id?: number | null; name?: string | null; shortName?: string | null }): TeamNameInfo | null {

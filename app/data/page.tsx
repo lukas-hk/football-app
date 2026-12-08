@@ -13,6 +13,7 @@ import SectionTitle from '@/components/SectionTitle';
 // API 攞唔到時，射手榜亦退回精選數據，絕不憑空填寫。
 const TABS = ['積分榜', '射手榜', '助攻榜'] as const;
 const LEAGUE_CODES = [
+  { code: 'HKPL', name: '港超聯' },
   { code: 'PL', name: '英超' },
   { code: 'PD', name: '西甲' },
   { code: 'SA', name: '意甲' },
