@@ -80,6 +80,11 @@ export default async function ArticlePage({ params }: { params: { id: string } }
           香港時間 {hkDateTime(article.pubDate)}
           {article.translated ? ' · 已翻譯成香港繁體中文' : ' · 原文'}
         </p>
+        {article.excerptOnly && (
+          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-gray-600">
+            原文網站未能喺 App 內抓取全文（例如 Google 新聞轉向連結或付費牆），以下係新聞摘要，想睇全文請撳下面「閱讀原文」。
+          </p>
+        )}
         {article.images[0] && (
           <figure className="mt-4">
             <ArticleImage

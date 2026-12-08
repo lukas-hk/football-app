@@ -13,6 +13,7 @@ export type Article = {
   translated: boolean;
   paragraphs: string[]; // 已翻譯（或原文）正文段落
   originalParagraphs?: string[] | null; // 翻譯後才有原文段落（首 3 段，僅供對照）
+  excerptOnly?: boolean; // true = 抓唔到全文，只顯示 RSS 摘要（Google News 轉向連結等情況），頁面會註明
   images: ArticleImage[]; // 原文 1–2 張圖（主圖 + 一張內文圖），原出版商圖片，hotlink 原連結
   source: string;
   sourceEn: string;
@@ -163,7 +164,7 @@ function extractTitle(html: string): string | null {
   return null;
 }
 
-async function fetchHtml(url: string): Promise<string> {
+async function fetchHtmlOnce(url: string): Promise<{ html: string; finalUrl: string }> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 10000);
   try {
@@ -173,10 +174,35 @@ async function fetchHtml(url: string): Promise<string> {
       redirect: 'follow',
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
+    return { html: await res.text(), finalUrl: res.url || url };
   } finally {
     clearTimeout(t);
   }
+}
+
+// 抓取原文頁：跟隨 HTTP 轉向（Google News 轉向連結會去到 Google News 頁面而非原文，
+// 其 token 係伺服器端先解得開，本地解唔到，所以呢類連結最終靠摘要後備）；
+// 另跟隨一次 <meta refresh> 轉向。
+async function fetchHtml(url: string): Promise<{ html: string; finalUrl: string }> {
+  const first = await fetchHtmlOnce(url);
+  const refresh = first.html.match(/<meta[^>]+http-equiv=["']refresh["'][^>]+content=["'][^"']*?url=([^"']+)["']/i)
+    ?? first.html.match(/<meta[^>]+content=["'][^"']*?url=([^"']+)["'][^>]+http-equiv=["']refresh["']/i);
+  if (refresh?.[1]) {
+    try {
+      const target = new URL(decodeEntities(refresh[1].trim()), first.finalUrl).toString();
+      if (target !== first.finalUrl) return await fetchHtmlOnce(target);
+    } catch {
+      // 轉向目標無效，用返原本頁面。
+    }
+  }
+  return first;
+}
+
+function extractMetaDescription(html: string): string | null {
+  const m = html.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']+)["']/i)
+    ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["'](?:description|og:description)["']/i);
+  const text = m ? stripTags(m[1]) : '';
+  return text.length >= 30 ? text : null;
 }
 
 /** 粗略判斷語言：中文字符佔比過半即視為中文。 */
@@ -186,26 +212,79 @@ export function detectLang(text: string): 'zh' | 'en' {
   return cjk >= letters ? 'zh' : 'en';
 }
 
-/** 抓取並翻譯一篇文章；失敗回傳 null（頁面顯示友善提示 + 原文連結）。 */
+/** 閱讀原文連結：轉向解到真實出版商網址就用佢，否則用返 RSS 原連結
+ *  （Google News 轉向連結喺真瀏覽器會正常轉去原文，唔好換成 Google News 中轉頁）。 */
+function displayLink(item: NewsItem, finalUrl: string): string {
+  try {
+    const host = new URL(finalUrl).hostname;
+    if (host && !/news\.google\.com$/i.test(host)) return finalUrl;
+  } catch {
+    // 用返原連結
+  }
+  return item.link;
+}
+
+/** 摘要後備文章：全文抓唔到時，用 RSS 摘要喺 App 內顯示（註明係摘要），絕不留空。
+ *  英文摘要會翻譯成香港繁體中文（失敗就顯示原文）。 */
+async function excerptArticle(item: NewsItem, overrideSummary?: string | null): Promise<Article | null> {
+  let summary = overrideSummary ?? item.summary ?? item.excerpt ?? '';
+  if (!summary || summary.length < 20) return null;
+  let translated = item.translated;
+  if (detectLang(summary) === 'en') {
+    const zh = await translateToZhHK(summary);
+    if (zh && zh !== summary) {
+      summary = zh;
+      translated = true;
+    }
+  }
+  return {
+    title: item.title,
+    originalTitle: item.originalTitle ?? null,
+    translated,
+    paragraphs: [summary],
+    excerptOnly: true,
+    images: item.image ? [{ url: item.image, alt: '' }] : [],
+    source: item.source,
+    sourceEn: item.sourceEn,
+    pubDate: item.pubDate,
+    link: item.link,
+    lang: detectLang(summary),
+  };
+}
+
+/** 抓取並翻譯一篇文章；完全無內容先回傳 null（頁面顯示友善提示 + 原文連結）。 */
 export async function fetchArticle(item: NewsItem): Promise<Article | null> {
   const hit = articleCache.get(item.link);
   if (hit && Date.now() - hit.at < ARTICLE_TTL_MS) return hit.article;
 
-  let html: string;
+  let fetched: { html: string; finalUrl: string };
   try {
-    html = await fetchHtml(item.link);
+    fetched = await fetchHtml(item.link);
   } catch {
+    return excerptArticle(item);
+  }
+  const { html, finalUrl } = fetched;
+  const paragraphs = extractParagraphs(html);
+  // 正文太少（Google News 轉向頁、付費牆、403、純 JS 頁）：
+  // 唔扮有內文，改用 RSS 摘要 / og:description 喺 App 內顯示，頁面會註明係摘要。
+  if (paragraphs.length < 2) {
+    // 優先用 RSS 摘要（來自原出版商）；頁面 meta 描述只作後備，
+    // 因為 Google News 中轉頁的 meta 描述係 Google 自己的通用文字，唔係文章摘要。
+    const fallback = await excerptArticle(item, item.summary ?? item.excerpt ?? extractMetaDescription(html));
+    if (fallback) {
+      if (!fallback.title) fallback.title = extractTitle(html) ?? '';
+      articleCache.set(item.link, { article: fallback, at: Date.now() });
+      return fallback;
+    }
     return null;
   }
-  const paragraphs = extractParagraphs(html);
-  // 正文太少（例如只得標題 / 付費牆）視為抽取失敗，唔扮有內文。
-  if (paragraphs.length < 2) return null;
 
   const lang = detectLang(paragraphs.join(' '));
   const pageTitle = extractTitle(html);
   const displayTitle = item.title || pageTitle || '';
   // 原文圖片（最多 2 張）；RSS 縮圖作後備（文章頁無圖時用）。
-  const images = extractImages(html, item.link);
+  // 用轉向後的最終網址作圖片相對連結的基準。
+  const images = extractImages(html, finalUrl);
   if (images.length === 0 && item.image) images.push({ url: item.image, alt: '' });
 
   if (lang === 'zh') {
@@ -218,7 +297,7 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
       source: item.source,
       sourceEn: item.sourceEn,
       pubDate: item.pubDate,
-      link: item.link,
+      link: displayLink(item, finalUrl),
       lang: 'zh',
     };
     articleCache.set(item.link, { article, at: Date.now() });
@@ -250,7 +329,7 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
     source: item.source,
     sourceEn: item.sourceEn,
     pubDate: item.pubDate,
-    link: item.link,
+    link: displayLink(item, finalUrl),
     lang: 'en',
   };
   articleCache.set(item.link, { article, at: Date.now() });

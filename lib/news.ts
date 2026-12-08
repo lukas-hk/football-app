@@ -1,7 +1,7 @@
 // 真新聞：伺服器端抓取免費 RSS，英文標題翻譯成香港繁體中文。
 // 來源：體路（香港，繁體，原文顯示）、BBC Sport / ESPN（英文，翻譯後顯示）。
 // 翻譯用 Google 免費 translate.googleapis.com 端點（無金鑰），
-// 連同 RSS 結果快取（Next revalidate 900 秒 + 翻譯記憶體快取），
+// 連同 RSS 結果快取（Next revalidate 480 秒 = 8 分鐘 + 翻譯記憶體快取 24 小時），
 // 絕不在每次頁面載入時重新翻譯。
 // 所有新聞失敗時回傳空陣列，頁面顯示「暫時未能取得即時新聞」，絕不以示範資料充當真新聞。
 import { createHash } from 'crypto';
@@ -18,6 +18,7 @@ export type NewsItem = {
   sourceEn: string;
   pubDate: string; // ISO，顯示時轉香港時間
   excerpt: string;
+  summary?: string | null; // RSS 描述全文（最多約 400 字），站內閱讀抓唔到全文時作摘要後備
   image?: string | null; // RSS 提供的原圖連結（media:content / enclosure / 描述內 <img>），無圖則 null，絕不虛構
 };
 
@@ -31,8 +32,8 @@ const FEEDS: { url: string; source: string; sourceEn: string; lang: 'zh' | 'en';
   { url: 'https://www.espn.com/espn/rss/soccer/news', source: 'ESPN', sourceEn: 'ESPN', lang: 'en' },
 ];
 
-const MAX_ITEMS = 15;
-const REVALIDATE_S = 900;
+const MAX_ITEMS = 50;
+const REVALIDATE_S = 480; // 8 分鐘更新一次：伺服器端每 480 秒先重新抓一次 RSS，所有用戶共用同一份快取，唔會每人重抓，唔會轟炸來源網站
 
 // ── 賭波內容過濾：本 App 絕不提供任何賠率或博彩內容，
 //    標題 / 摘要 / 來源含有以下字詞的新聞一律唔顯示 ──
@@ -52,8 +53,9 @@ function stripCdata(s: string): string {
   return s.replace(/^<!\[CDATA\[|\]\]>$/g, '').trim();
 }
 function decodeEntities(s: string): string {
+  // 注意次序：&amp; 先解，否則雙重編碼的 &amp;nbsp; 會殘留成 &nbsp;
   return s
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 }
 function stripTags(s: string): string {
@@ -216,7 +218,7 @@ export async function fetchNews(): Promise<NewsItem[]> {
     if (r.status !== 'fulfilled') return;
     const feed = FEEDS[i];
     const items = r.value.match(/<item>[\s\S]*?<\/item>/gi) ?? [];
-    for (const xml of items.slice(0, 8)) {
+    for (const xml of items.slice(0, 15)) {
       let title = pickTag(xml, 'title');
       const link = pickTag(xml, 'link');
       if (!title || !link) continue;
@@ -241,6 +243,10 @@ export async function fetchNews(): Promise<NewsItem[]> {
         sourceEn,
         pubDate: pub ? new Date(pub).toISOString() : new Date().toISOString(),
         excerpt: stripTags(desc).slice(0, 120),
+        // Google 新聞聚合的描述尾部會附帶出處名（「標題  出處」），摘要去掉佢，唔重複顯示。
+        summary: (feed.googleNews
+          ? stripTags(desc).replace(new RegExp(`\\s*${escapeRegExp(source)}\\s*$`), '')
+          : stripTags(desc)).trim().slice(0, 400) || null,
         image: pickImage(xml),
         lang: feed.lang,
       });

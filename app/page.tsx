@@ -26,8 +26,9 @@ function filterByChannel(items: NewsItem[], channel: string): NewsItem[] {
   return items.filter((n) => !isTransfer(n.title) && !isDepth(n.title));
 }
 
-export default async function Home({ searchParams }: { searchParams: { channel?: string } }) {
+export default async function Home({ searchParams }: { searchParams: { channel?: string; count?: string } }) {
   const channel = CHANNELS.includes(searchParams.channel as any) ? searchParams.channel! : '頭條';
+  const count = Math.min(Math.max(Number(searchParams.count ?? 6) || 6, 6), 50);
   let news: NewsItem[] = [];
   let newsError = false;
   try {
@@ -61,7 +62,7 @@ export default async function Home({ searchParams }: { searchParams: { channel?:
           <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">呢個頻道暫時未有相關新聞，試下其他頻道。</p>
         ) : (
           <div className="space-y-2">
-            {shown.slice(0, 6).map((n, i) => (
+            {shown.slice(0, count).map((n, i) => (
               <article key={n.link} className={`rounded-xl bg-white p-3 shadow-sm ${i === 0 ? 'border-l-4 border-primary' : ''}`}>
                 <Link href={`/news/${n.id}`} className="block">
                   {i === 0 && n.image && (
@@ -83,7 +84,15 @@ export default async function Home({ searchParams }: { searchParams: { channel?:
             ))}
           </div>
         )}
-        <p className="mt-2 text-right text-sm"><Link href="/news" className="font-bold text-primary">更多新聞 →</Link></p>
+        <div className="mt-2 flex items-center justify-between">
+          <p className="text-xs text-muted">共 {shown.length} 則 · 已顯示 {Math.min(count, shown.length)} 則</p>
+          <div className="flex gap-2">
+            {shown.length > count && (
+              <Link href={`/?channel=${channel}&count=${count + 6}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm">載入更多 ↓</Link>
+            )}
+            <Link href="/news" className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-primary shadow-sm">全部新聞 →</Link>
+          </div>
+        </div>
       </section>
 
       <section>

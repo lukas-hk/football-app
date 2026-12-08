@@ -36,7 +36,9 @@ function NewsCard({ n, big }: { n: NewsItem; big?: boolean }) {
   );
 }
 
-export default async function NewsPage() {
+const PAGE_SIZE = 15;
+
+export default async function NewsPage({ searchParams }: { searchParams: { page?: string } }) {
   let items: NewsItem[] = [];
   let error = '';
   try {
@@ -44,23 +46,41 @@ export default async function NewsPage() {
   } catch (e: any) {
     error = e.message;
   }
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const page = Math.min(Math.max(Number(searchParams.page ?? 1) || 1, 1), totalPages);
+  const pageItems = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   return (
     <div className="space-y-3">
       <SectionTitle>足球新聞</SectionTitle>
-      <p className="text-xs text-muted">真新聞：體路原文顯示；BBC 體育 / ESPN 翻譯成香港繁體中文，附英文原文及來源連結。</p>
+      <p className="text-xs text-muted">真新聞：體路原文顯示；BBC 體育 / ESPN 翻譯成香港繁體中文，附英文原文及來源連結。每 8 分鐘更新一次。</p>
       {error && <p className="rounded-xl bg-amber-100 p-4 text-sm">未能載入新聞：{error}</p>}
       {!error && items.length === 0 && (
         <p className="rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">
           暫時未能取得即時新聞（各新聞來源暫時未能連接），請稍後再試。
         </p>
       )}
-      {items.length > 0 && (
-        <div className="space-y-2">
-          <NewsCard n={items[0]} big />
-          {items.slice(1).map((n) => (
-            <NewsCard key={n.link} n={n} />
-          ))}
-        </div>
+      {pageItems.length > 0 && (
+        <>
+          <p className="text-xs text-muted">共 {items.length} 則新聞 · 第 {page} / {totalPages} 頁</p>
+          <div className="space-y-2">
+            {page === 1 && <NewsCard n={pageItems[0]} big />}
+            {(page === 1 ? pageItems.slice(1) : pageItems).map((n) => (
+              <NewsCard key={n.link} n={n} />
+            ))}
+          </div>
+          <div className="flex items-center justify-between pt-1">
+            {page > 1 ? (
+              <Link href={`/news?page=${page - 1}`} className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-primary shadow-sm">← 上一頁</Link>
+            ) : (
+              <span />
+            )}
+            {page < totalPages ? (
+              <Link href={`/news?page=${page + 1}`} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm">下一頁 →</Link>
+            ) : (
+              <span className="text-xs text-muted">已經係最後一頁</span>
+            )}
+          </div>
+        </>
       )}
     </div>
   );
