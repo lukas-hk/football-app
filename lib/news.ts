@@ -18,6 +18,7 @@ export type NewsItem = {
   sourceEn: string;
   pubDate: string; // ISO，顯示時轉香港時間
   excerpt: string;
+  image?: string | null; // RSS 提供的原圖連結（media:content / enclosure / 描述內 <img>），無圖則 null，絕不虛構
 };
 
 const FEEDS: { url: string; source: string; sourceEn: string; lang: 'zh' | 'en'; googleNews?: boolean }[] = [
@@ -61,6 +62,36 @@ function stripTags(s: string): string {
 function pickTag(xml: string, tag: string): string | null {
   const m = xml.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i'));
   return m ? stripCdata(decodeEntities(m[1].trim())) : null;
+}
+
+// ── RSS 縮圖：優先 media:content / media:thumbnail / enclosure（圖片），
+//    其次描述內第一張 <img>；過濾 logo / 圖示 / 追蹤像素 / 細圖，
+//    搵唔到就回傳 null（卡片維持純文字，絕不補假圖）──
+function isJunkImageUrl(url: string): boolean {
+  if (!/^https?:\/\//i.test(url)) return true;
+  if (url.startsWith('data:')) return true;
+  const lower = url.toLowerCase();
+  if (/\.(svg|gif)(\?|$)/.test(lower)) return true;
+  if (/logo|icon|avatar|sprite|pixel|tracking|1x1|placeholder|blank/i.test(lower)) return true;
+  return false;
+}
+function pickImage(xml: string): string | null {
+  const candidates: string[] = [];
+  // media:content / media:thumbnail（BBC、Google News 常有）
+  const mediaRe = /<media:(?:content|thumbnail)[^>]+url=["']([^"']+)["']/gi;
+  let m: RegExpExecArray | null;
+  while ((m = mediaRe.exec(xml)) !== null) candidates.push(decodeEntities(m[1]));
+  // enclosure（圖片類型）
+  const encRe = /<enclosure[^>]+url=["']([^"']+)["'][^>]*type=["']image\//gi;
+  while ((m = encRe.exec(xml)) !== null) candidates.push(decodeEntities(m[1]));
+  // 描述內第一張 <img>
+  const desc = pickTag(xml, 'description') ?? '';
+  const imgRe = /<img[^>]+src=["']([^"']+)["']/gi;
+  while ((m = imgRe.exec(desc)) !== null) candidates.push(decodeEntities(m[1]));
+  for (const url of candidates) {
+    if (!isJunkImageUrl(url)) return url.trim();
+  }
+  return null;
 }
 async function fetchWithTimeout(url: string, ms: number): Promise<string> {
   const ctl = new AbortController();
@@ -210,6 +241,7 @@ export async function fetchNews(): Promise<NewsItem[]> {
         sourceEn,
         pubDate: pub ? new Date(pub).toISOString() : new Date().toISOString(),
         excerpt: stripTags(desc).slice(0, 120),
+        image: pickImage(xml),
         lang: feed.lang,
       });
     }

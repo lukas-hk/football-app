@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { fetchNews } from '@/lib/news';
 import { fetchArticle } from '@/lib/article';
 import { hkDateTime } from '@/lib/time';
+import ArticleImage from '@/components/ArticleImage';
 
 // 站內閱讀：撳新聞卡會入呢頁睇全文，唔會彈去原本網站。
 // 正文由伺服器抓取原文抽出（英文翻譯成香港繁體）；
@@ -47,6 +48,12 @@ export default async function ArticlePage({ params }: { params: { id: string } }
             <p className="mt-1 text-xs text-muted">原文：{item.originalTitle}</p>
           )}
           <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(item.pubDate)}</p>
+          {item.image && (
+            <figure className="mt-4">
+              <ArticleImage src={item.image} alt={item.title} className="w-full rounded-xl object-cover" />
+              <figcaption className="mt-1 text-xs text-muted">圖片：{item.source}</figcaption>
+            </figure>
+          )}
           <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-gray-600">
             呢篇文章未能喺 App 內開啟（原文網站可能設有付費牆或阻擋自動抓取），請撳下面連結去原文網站閱讀。
           </p>
@@ -73,11 +80,31 @@ export default async function ArticlePage({ params }: { params: { id: string } }
           香港時間 {hkDateTime(article.pubDate)}
           {article.translated ? ' · 已翻譯成香港繁體中文' : ' · 原文'}
         </p>
+        {article.images[0] && (
+          <figure className="mt-4">
+            <ArticleImage
+              src={article.images[0].url}
+              alt={article.images[0].alt || article.title}
+              className="w-full rounded-xl object-cover"
+            />
+            <figcaption className="mt-1 text-xs text-muted">圖片：{article.source}</figcaption>
+          </figure>
+        )}
         <div className="mt-4 space-y-4">
           {article.paragraphs.map((p, i) => (
-            <p key={i} className="text-[15px] leading-relaxed text-ink">
-              {p}
-            </p>
+            <div key={i}>
+              <p className="text-[15px] leading-relaxed text-ink">{p}</p>
+              {article.images[1] && i === Math.floor(article.paragraphs.length / 2) && (
+                <figure className="mt-4">
+                  <ArticleImage
+                    src={article.images[1].url}
+                    alt={article.images[1].alt || article.title}
+                    className="w-full rounded-xl object-cover"
+                  />
+                  <figcaption className="mt-1 text-xs text-muted">圖片：{article.source}</figcaption>
+                </figure>
+              )}
+            </div>
           ))}
         </div>
         <div className="mt-6 border-t border-gray-100 pt-4 text-sm text-muted">

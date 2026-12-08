@@ -5,12 +5,15 @@
 // 文章全文經記憶體快取 1 小時，唔會每次開啟都重抓重譯。
 import { translateToZhHK, type NewsItem } from '@/lib/news';
 
+export type ArticleImage = { url: string; alt: string };
+
 export type Article = {
   title: string; // 顯示標題（香港繁體中文）
   originalTitle?: string | null;
   translated: boolean;
   paragraphs: string[]; // 已翻譯（或原文）正文段落
   originalParagraphs?: string[] | null; // 翻譯後才有原文段落（首 3 段，僅供對照）
+  images: ArticleImage[]; // 原文 1–2 張圖（主圖 + 一張內文圖），原出版商圖片，hotlink 原連結
   source: string;
   sourceEn: string;
   pubDate: string;
@@ -91,6 +94,66 @@ function extractParagraphs(html: string): string[] {
   return out;
 }
 
+// ── 原文圖片：最多 2 張（主圖 + 一張內文圖），hotlink 原連結，唔下載唔轉存 ──
+// 優先 og:image / twitter:image 作主圖，其次正文內 <img>；
+// 過濾 logo / 圖示 / 廣告 / 追蹤像素 / 細圖（寬或高 < 200px 有標示時剔除）。
+function extractImages(html: string, baseUrl: string): ArticleImage[] {
+  const seen = new Set<string>();
+  const out: ArticleImage[] = [];
+  const resolve = (src: string): string | null => {
+    try {
+      const u = new URL(src, baseUrl);
+      return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : null;
+    } catch {
+      return null;
+    }
+  };
+  const isJunk = (url: string, alt: string): boolean => {
+    const lower = url.toLowerCase();
+    if (lower.startsWith('data:')) return true;
+    if (/\.(svg|gif)(\?|$)/.test(lower)) return true;
+    if (/logo|icon|avatar|sprite|pixel|tracking|1x1|placeholder|blank|advert|ad-|doubleclick|scorecardresearch|content-reactions|check\.png/i.test(lower)) return true;
+    // 分享 / 複製連結等介面小圖（alt 提示），一律剔除。
+    if (/copy link|share|facebook|twitter|whatsapp|menu|search|close|play video/i.test(alt)) return true;
+    // URL 參數註明寬或高少於 200px 的縮圖 / 圖示（例如 ESPN combiner &h=80&w=80）。
+    const dims = [...lower.matchAll(/[?&](?:w|h|width|height)=(\d+)/g)].map((m) => Number(m[1]));
+    if (dims.length > 0 && dims.every((d) => d > 0 && d < 200)) return true;
+    return false;
+  };
+  const push = (raw: string | null | undefined, alt: string): void => {
+    if (!raw || out.length >= 2) return;
+    const url = resolve(raw.trim());
+    if (!url || isJunk(url, alt)) return;
+    const key = url.split('#')[0];
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ url, alt: alt.slice(0, 120) });
+  };
+
+  // 主圖候選：og:image / twitter:image
+  const og = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+    ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  const tw = html.match(/<meta[^>]+(?:name|property)=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)
+    ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']twitter:image["']/i);
+  push(og?.[1], '');
+  if (out.length < 2) push(tw?.[1], '');
+
+  // 內文圖片：喺最長 <article> / <main> 區塊內搵（未剔除 figure 前）。
+  let container = longestBlock(html, 'article') || longestBlock(html, 'main') || html;
+  const imgRe = /<img[^>]*>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = imgRe.exec(container)) !== null && out.length < 2) {
+    const tag = m[0];
+    const src = tag.match(/(?:data-src|src)=["']([^"']+)["']/i)?.[1];
+    const alt = tag.match(/alt=["']([^"']*)["']/i)?.[1] ?? '';
+    const w = Number(tag.match(/width=["']?(\d+)/i)?.[1] ?? 0);
+    const h = Number(tag.match(/height=["']?(\d+)/i)?.[1] ?? 0);
+    if ((w && w < 200) || (h && h < 200)) continue;
+    push(src, alt);
+  }
+  return out;
+}
+
 function extractTitle(html: string): string | null {
   const og = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
     ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
@@ -141,6 +204,9 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
   const lang = detectLang(paragraphs.join(' '));
   const pageTitle = extractTitle(html);
   const displayTitle = item.title || pageTitle || '';
+  // 原文圖片（最多 2 張）；RSS 縮圖作後備（文章頁無圖時用）。
+  const images = extractImages(html, item.link);
+  if (images.length === 0 && item.image) images.push({ url: item.image, alt: '' });
 
   if (lang === 'zh') {
     const article: Article = {
@@ -148,6 +214,7 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
       originalTitle: null,
       translated: false,
       paragraphs,
+      images,
       source: item.source,
       sourceEn: item.sourceEn,
       pubDate: item.pubDate,
@@ -179,6 +246,7 @@ export async function fetchArticle(item: NewsItem): Promise<Article | null> {
     translated: anyTranslated || !!titleZh,
     paragraphs: translated,
     originalParagraphs: anyTranslated ? paragraphs.slice(0, 3) : null,
+    images,
     source: item.source,
     sourceEn: item.sourceEn,
     pubDate: item.pubDate,

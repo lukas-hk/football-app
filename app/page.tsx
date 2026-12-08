@@ -5,6 +5,7 @@ import { getMatchesByDate } from '@/lib/football-api';
 import { hkToday, hkDateTime } from '@/lib/time';
 import MatchCard from '@/components/MatchCard';
 import SectionTitle from '@/components/SectionTitle';
+import ArticleImage from '@/components/ArticleImage';
 
 // 首頁（懂球帝式）：真新聞頻道（頭條 / 轉會 / 深度）+ 今日重要賽事 + 熱門聯賽。
 // 新聞來自體路 / BBC / ESPN 真實 RSS（英文翻譯成香港繁體）；
@@ -63,10 +64,20 @@ export default async function Home({ searchParams }: { searchParams: { channel?:
             {shown.slice(0, 6).map((n, i) => (
               <article key={n.link} className={`rounded-xl bg-white p-3 shadow-sm ${i === 0 ? 'border-l-4 border-primary' : ''}`}>
                 <Link href={`/news/${n.id}`} className="block">
-                  <span className="text-xs font-bold text-primary">{n.source}</span>
-                  <h3 className={`mt-0.5 font-extrabold text-ink ${i === 0 ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
-                  {n.translated && n.originalTitle && <p className="mt-0.5 text-xs text-muted">原文：{n.originalTitle}</p>}
-                  <p className="mt-1 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+                  {i === 0 && n.image && (
+                    <ArticleImage src={n.image} alt={n.title} className="mb-2 aspect-[16/8] w-full rounded-lg object-cover" />
+                  )}
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-bold text-primary">{n.source}</span>
+                      <h3 className={`mt-0.5 font-extrabold text-ink ${i === 0 ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
+                      {n.translated && n.originalTitle && <p className="mt-0.5 text-xs text-muted">原文：{n.originalTitle}</p>}
+                      <p className="mt-1 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+                    </div>
+                    {i !== 0 && n.image && (
+                      <ArticleImage src={n.image} alt={n.title} className="h-[68px] w-[104px] shrink-0 rounded-lg object-cover" />
+                    )}
+                  </div>
                 </Link>
               </article>
             ))}

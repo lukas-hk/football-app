@@ -2,23 +2,35 @@ import Link from 'next/link';
 import { fetchNews, type NewsItem } from '@/lib/news';
 import { hkDateTime } from '@/lib/time';
 import SectionTitle from '@/components/SectionTitle';
+import ArticleImage from '@/components/ArticleImage';
 
 // 新聞頁：真新聞（體路原文；BBC / ESPN 翻譯成香港繁體，附英文原文）。
 // 全部來源失敗時顯示「暫時未能取得即時新聞」，絕不以示範資料充當真新聞。
+// 首則為 16:8 大圖卡，其餘左文右圖（縮圖 104×68px）；無圖維持純文字卡，絕不補假圖。
 function NewsCard({ n, big }: { n: NewsItem; big?: boolean }) {
   return (
     <article className={`rounded-xl bg-white p-4 shadow-sm ${big ? 'border-l-4 border-primary' : ''}`}>
       <Link href={`/news/${n.id}`} className="block">
-        <span className="text-xs font-bold text-primary">{n.source}</span>
-        <h3 className={`mt-1 font-extrabold text-ink ${big ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
-        {n.translated && n.originalTitle && (
-          <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
+        {big && n.image && (
+          <ArticleImage src={n.image} alt={n.title} className="mb-3 aspect-[16/8] w-full rounded-lg object-cover" />
         )}
-        {!n.translated && n.originalTitle && n.originalTitle !== n.title && (
-          <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
-        )}
-        {n.excerpt && <p className="mt-2 text-sm text-gray-600">{n.excerpt}</p>}
-        <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-bold text-primary">{n.source}</span>
+            <h3 className={`mt-1 font-extrabold text-ink ${big ? 'text-lg leading-snug' : 'leading-snug'}`}>{n.title}</h3>
+            {n.translated && n.originalTitle && (
+              <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
+            )}
+            {!n.translated && n.originalTitle && n.originalTitle !== n.title && (
+              <p className="mt-1 text-xs text-muted">原文：{n.originalTitle}</p>
+            )}
+            {n.excerpt && <p className="mt-2 text-sm text-gray-600">{n.excerpt}</p>}
+            <p className="mt-2 text-xs text-muted">香港時間 {hkDateTime(n.pubDate)} · 撳入內文 →</p>
+          </div>
+          {!big && n.image && (
+            <ArticleImage src={n.image} alt={n.title} className="h-[68px] w-[104px] shrink-0 rounded-lg object-cover" />
+          )}
+        </div>
       </Link>
     </article>
   );
