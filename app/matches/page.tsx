@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { getMatchesByDate, getMatch } from '@/lib/football-api';
+import { getMatchesByDate, getMatch, getTeamRecentMatches } from '@/lib/football-api';
 import { hkDate, hkDateTime, hkToday } from '@/lib/time';
+import { LEAGUES } from '@/lib/leagues';
 import MatchCard from '@/components/MatchCard';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
@@ -9,23 +10,104 @@ import TeamName from '@/components/TeamName';
 // ?date=YYYY-MM-DD（預設今日，香港時間）；?id=賽事編號 → 單場詳情。
 // 所有時間一律香港時間（Asia/Hong_Kong）。
 
+/** 賽事狀態中文（API 原文狀態唔直接顯示畀用戶）。 */
+const STATUS_ZH: Record<string, string> = {
+  FINISHED: '完場', TIMED: '未開賽', SCHEDULED: '未開賽', POSTPONED: '延期',
+  CANCELLED: '取消', SUSPENDED: '腰斬', AWARDED: '判勝',
+  LIVE: '直播', IN_PLAY: '直播', PAUSED: '半場休息',
+};
+function statusLabel(s: string): string {
+  return STATUS_ZH[s] ?? s;
+}
+
+/** 近 5 場：由該隊角度計勝 / 和 / 負。 */
+function formLetter(r: any, teamId: number): '勝' | '和' | '負' {
+  const home = r.homeTeam?.id === teamId;
+  const hs = r.score?.fullTime?.home ?? 0;
+  const as = r.score?.fullTime?.away ?? 0;
+  const mine = home ? hs : as;
+  const theirs = home ? as : hs;
+  return mine > theirs ? '勝' : mine === theirs ? '和' : '負';
+}
+function formDotClass(letter: string): string {
+  return letter === '勝' ? 'bg-primary' : letter === '和' ? 'bg-gray-400' : 'bg-live';
+}
+/** 月 / 日（香港時間），例：12/6 */
+function hkMD(d: string): string {
+  return new Date(d).toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong', month: 'numeric', day: 'numeric' });
+}
+/** 聯賽代碼 → 中文名（搵唔到就回傳 null，由呼叫處決定顯示英文名定代碼，唔編造）。 */
+function leagueZh(code?: string | null): string | null {
+  return LEAGUES.find((l) => l.code === code)?.name ?? null;
+}
+
+// 賽前分析：球隊近 5 場（勝 / 和 / 負圓點 + 逐場賽果，撳入嗰場詳情）。
+function TeamForm({ team, recent }: { team: any; recent: any[] }) {
+  const form = recent.map((r) => formLetter(r, team?.id));
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <TeamCrest src={team?.crest} name={team?.name ?? ''} size={24} />
+        <span className="font-bold"><TeamName id={team?.id} name={team?.name} shortName={team?.shortName} link /></span>
+        <span className="flex gap-1" title="近 5 場：勝 / 和 / 負（左至右由新到舊）">
+          {form.map((f, i) => (
+            <span key={i} className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white ${formDotClass(f)}`}>{f}</span>
+          ))}
+        </span>
+      </div>
+      {recent.length === 0 ? (
+        <p className="text-sm text-gray-500">近 5 場：未有數據</p>
+      ) : (
+        <ul className="space-y-1.5 text-sm">
+          {recent.map((r: any) => {
+            const opp = r.homeTeam?.id === team?.id ? r.awayTeam : r.homeTeam;
+            const homeGame = r.homeTeam?.id === team?.id;
+            const letter = formLetter(r, team?.id);
+            return (
+              <li key={r.id}>
+                <Link href={`/matches?id=${r.id}`} className="flex items-center gap-2 hover:underline">
+                  <span className="w-9 shrink-0 text-xs text-gray-500">{hkMD(r.utcDate)}</span>
+                  <span className="w-14 shrink-0 truncate text-xs text-gray-500">{leagueZh(r.competition?.code) ?? r.competition?.code ?? ''}</span>
+                  <span className="w-3 shrink-0 text-center text-xs text-gray-500">{homeGame ? '主' : '客'}</span>
+                  <span className="min-w-0 flex-1 truncate"><TeamName id={opp?.id} name={opp?.name} shortName={opp?.shortName} /></span>
+                  <span className="tnum shrink-0 font-bold">{r.score?.fullTime?.home}:{r.score?.fullTime?.away}</span>
+                  <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${formDotClass(letter)}`}>{letter}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default async function MatchesPage({ searchParams }: { searchParams: { date?: string; id?: string } }) {
   // 單場詳情
   if (searchParams.id) {
     try {
       const m: any = await getMatch(Number(searchParams.id));
       const live = ['LIVE', 'IN_PLAY', 'PAUSED'].includes(m.status);
+      const unstarted = ['TIMED', 'SCHEDULED'].includes(m.status);
+      // 賽前分析：兩隊近 5 場（各自獨立取數，一方失敗只顯示「未有數據」，唔影響另一方）
+      const [homeFormRes, awayFormRes] = await Promise.allSettled([
+        getTeamRecentMatches(m.homeTeam?.id),
+        getTeamRecentMatches(m.awayTeam?.id),
+      ]);
+      const homeRecent = homeFormRes.status === 'fulfilled' ? homeFormRes.value : [];
+      const awayRecent = awayFormRes.status === 'fulfilled' ? awayFormRes.value : [];
       return (
         <div className="space-y-4">
           <Link href="/matches" className="text-sm text-primary">← 返回比賽中心</Link>
           <div className="rounded bg-white p-4 text-center shadow-sm">
-            <p className="text-xs text-gray-500">{m.competition?.name} · 香港時間 {hkDateTime(m.utcDate)}</p>
+            <p className="text-xs text-gray-500">{leagueZh(m.competition?.code) ?? m.competition?.name} · 香港時間 {hkDateTime(m.utcDate)}</p>
             <div className="mt-3 flex items-center justify-center gap-4">
               <span className="flex flex-col items-center gap-1"><TeamCrest src={m.homeTeam?.crest} name={m.homeTeam?.name ?? ''} size={48} /><TeamName id={m.homeTeam?.id} name={m.homeTeam?.name} shortName={m.homeTeam?.shortName} /></span>
-              <b className="text-3xl">{m.score?.fullTime?.home ?? '-'} : {m.score?.fullTime?.away ?? '-'}</b>
+              {/* 未開賽唔顯示 0:0（免費數據源有時會帶預設 0:0），只顯示 - : - */}
+              <b className="text-3xl">{unstarted ? '- : -' : `${m.score?.fullTime?.home ?? '-'} : ${m.score?.fullTime?.away ?? '-'}`}</b>
               <span className="flex flex-col items-center gap-1"><TeamCrest src={m.awayTeam?.crest} name={m.awayTeam?.name ?? ''} size={48} /><TeamName id={m.awayTeam?.id} name={m.awayTeam?.name} shortName={m.awayTeam?.shortName} /></span>
             </div>
-            <p className="mt-3 text-sm font-bold text-live">{live ? `● 直播 ${m.minute ?? ''}` : m.status === 'FINISHED' ? '完場' : m.status}</p>
+            <p className="mt-3 text-sm font-bold text-live">{live ? `● 直播 ${m.minute ?? ''}` : statusLabel(m.status)}</p>
             {m.venue && <p className="mt-1 text-sm text-gray-500">球場：{m.venue}</p>}
           </div>
           {/* 入球事件：免費數據源有提供時顯示（入球者、分鐘、助攻、十二碼 / 烏龍標示）；無數據時唔憑空填寫 */}
@@ -61,6 +143,15 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               </ul>
             </div>
           )}
+          {/* 賽前分析：兩隊近 5 場賽果（勝 / 和 / 負圓點由新到舊，撳入逐場詳情） */}
+          <div className="rounded bg-white p-4 shadow-sm">
+            <h2 className="mb-1 font-bold">賽前分析 · 近 5 場</h2>
+            <p className="mb-3 text-xs text-gray-500">只列 60 日內已完場賽事，數據來自 football-data.org；主 / 客以該場實際主客為準。</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TeamForm team={m.homeTeam} recent={homeRecent} />
+              <TeamForm team={m.awayTeam} recent={awayRecent} />
+            </div>
+          </div>
           <div className="rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
             {(!m.goals || m.goals.length === 0) && '賽況數據（入球者、換人、統計等）未由免費數據源提供；現階段只顯示比分與球隊資料，詳細事件數據待接通更完整的數據源（見路線圖）。'}
             {m.goals && m.goals.length > 0 && '以上入球資料來自 football-data.org；換人、射門等統計未由免費數據源提供。'}

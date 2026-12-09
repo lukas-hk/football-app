@@ -412,6 +412,11 @@ const HK_TERM_FIXES: [string, string][] = [
   ['歐冠盃', '歐聯'],
   ['欧冠', '歐聯'],
   ['歐冠', '歐聯'],
+  ['歐洲冠軍聯賽', '歐聯'],
+  ['冠軍聯賽', '歐聯'],
+  ['歐洲協會聯賽', '歐協聯'],
+  ['拿波利', '拿玻里'],
+  ['執行長', '行政總裁'],
   ['欧联杯', '歐霸盃'],
   ['歐聯盃', '歐霸盃'],
   ['草皮', '草地'],
@@ -457,8 +462,26 @@ const PRE_SUB_SHORT: Record<string, string> = {
   'Ten Hag': '坦赫格', Amorim: '阿摩廉', Emery: '艾美利', Maresca: '馬利斯卡',
   'Man Utd': '曼聯', Gunners: '阿仙奴',
 };
-function preSubstituteNames(text: string): string {
+// ── 翻譯前先將賽事名稱換成香港中文名，否則 Google 經常譯錯：
+//    "Champions League" →「中超聯賽」，"UCL" →「倫敦大學學院」。
+//    只收肯定無歧義的賽事名（唔收 "Championship"，英文常用字，
+//    泛指「冠軍」時會誤換）。較長詞先換（例如先換 "UEFA Champions League"）──
+const PRE_SUB_TERMS: Record<string, string> = {
+  'UEFA Champions League': '歐聯', 'Europa Conference League': '歐協聯',
+  'Chinese Super League': '中超', 'Champions League': '歐聯',
+  'Europa League': '歐霸', 'Conference League': '歐協聯',
+  'Nations League': '歐國聯', 'Premier League': '英超',
+  'Club World Cup': '世界冠軍球會盃', 'Carabao Cup': '聯賽盃',
+  'La Liga': '西甲', 'Serie A': '意甲', 'Bundesliga': '德甲',
+  'Ligue 1': '法甲', 'World Cup': '世界盃', 'FA Cup': '足總盃',
+  UCL: '歐聯', UEFA: '歐洲足協',
+};
+export function preSubstituteNames(text: string): string {
   let out = text;
+  const terms = Object.entries(PRE_SUB_TERMS).sort((a, b) => b[0].length - a[0].length);
+  for (const [en, zh] of terms) {
+    out = out.replace(new RegExp(`\\b${escapeRegExp(en)}\\b`, 'gi'), zh);
+  }
   const entries = Object.entries(ZH_NAMES_MAP).sort((a, b) => b[0].length - a[0].length);
   for (const [en, zh] of entries) {
     out = out.replace(new RegExp(`\\b${escapeRegExp(en)}\\b`, 'gi'), zh);
@@ -476,7 +499,7 @@ function preSubstituteNames(text: string): string {
 // ── 翻譯（主：Google 免費端點；後備：MyMemory 免費 API；記憶體快取 24 小時）──
 //    快取鍵包含版本號：修正 hkFix 詞表後要令舊翻譯失效、重新翻譯，
 //    唔好令已譯錯的標題留喺快取 24 小時。
-const TRANSLATE_CACHE_VERSION = 'hkfix-2026-12-08-v3';
+const TRANSLATE_CACHE_VERSION = 'hkfix-2026-12-09-v4';
 const translateCache = new Map<string, { text: string; at: number }>();
 const TRANSLATE_TTL_MS = 24 * 3600 * 1000;
 
@@ -513,13 +536,29 @@ async function translateMyMemory(text: string): Promise<string | null> {
   }
 }
 
+// ── 只適用於「英文翻譯結果」的修正（唔用於中文來源）：
+//    Google 將 "Champions League" 誤譯成「中超聯賽」、"UCL" 誤譯成
+//    「倫敦大學學院」。中文來源的「中超聯賽」係真正的中超，唔可以改，
+//    所以呢兩項只喺翻譯後修正，唔放入 hkFix 主表。──
+const TRANSLATED_ONLY_FIXES: [string, string][] = [
+  ['中超聯賽', '歐聯'],
+  ['倫敦大學學院', '歐聯'],
+];
+export function fixTranslatedText(s: string): string {
+  let out = hkFix(s);
+  for (const [from, to] of TRANSLATED_ONLY_FIXES) {
+    if (out.includes(from)) out = out.split(from).join(to);
+  }
+  return out;
+}
+
 export async function translateToZhHK(text: string): Promise<string | null> {
   const key = `${TRANSLATE_CACHE_VERSION}::${text}`;
   const hit = translateCache.get(key);
   if (hit && Date.now() - hit.at < TRANSLATE_TTL_MS) return hit.text;
   const out = (await translateGoogle(text)) ?? (await translateMyMemory(text));
   if (!out) return null;
-  const fixed = hkFix(out);
+  const fixed = fixTranslatedText(out);
   translateCache.set(key, { text: fixed, at: Date.now() });
   return fixed;
 }

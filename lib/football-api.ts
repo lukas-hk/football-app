@@ -68,6 +68,18 @@ export async function getCompetitionTeams(code: string) {
 }
 /** 球隊詳情 + 球員（陣容） */
 export async function getTeam(id: number) { return fd(`/teams/${id}`); }
+/** 球隊近 5 場已完賽事（賽前分析用）。
+ * football-data.org 回傳按日期升序，limit 會截走較近期賽事，
+ * 所以用 60 日窗口 + limit 20 取回再截最後 5 場、最新先排。
+ * 免費版未提供 / 球隊 60 日內無賽事時回傳空陣列，
+ * 呼叫處顯示「未有數據」，絕不憑空填寫。 */
+export async function getTeamRecentMatches(id: number) {
+  const to = new Date().toISOString().slice(0, 10);
+  const from = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
+  const data = await fd(`/teams/${id}/matches?status=FINISHED&dateFrom=${from}&dateTo=${to}&limit=20`);
+  const matches = (data.matches ?? []).filter((m: any) => m?.score?.fullTime?.home != null && m?.score?.fullTime?.away != null);
+  return matches.slice(-5).reverse();
+}
 /** 球員詳情 */
 export async function getPerson(id: number) { return fd(`/persons/${id}`); }
 /** 球員近期比賽（免費版未必提供，呼叫失敗時由呼叫處顯示「未有數據」） */
