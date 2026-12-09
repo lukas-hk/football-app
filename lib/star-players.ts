@@ -8,6 +8,10 @@
 // 市場身價為 Transfermarkt 2026 年 6 月 3 日更新價（個別為 2026 年 10 月 7 日）；
 // 未能核實日期的身價會留空日期。2026/27 數字為截至 2026-12-08 的快照，
 // 不同來源抓取日期相差一兩場屬正常。
+// 2026-12-10 覆核：12 月 8–10 日無聯賽（英超／西甲／德甲／意甲皆無比賽，
+// 只踢歐聯及英冠；英冠相關球隊侯城／高雲地利／葉士域治亦無比賽），
+// 故 2026/27 聯賽數字全部不變；耶馬／麥巴比／雲尼斯奧斯身價按
+// Transfermarkt 2026 年 10 月 9 日更新修正（多家媒體一致報導）。
 
 export type SeasonStat = {
   season: string; // 例：2024/25
@@ -159,10 +163,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 180,
     weightKg: 75,
-    marketValueEurM: 180,
-    marketValueAsOf: '2026 年',
+    marketValueEurM: 200,
+    marketValueAsOf: '2026-10-09',
     source: 'Transfermarkt / FBref / FootyStats',
-    asOf: '2026-12-08',
+    asOf: '2026-12-10',
     seasons: [
       season('2024/25', '皇家馬德里', 'Real Madrid', 86, 34, 31, 3, 3, 1),
       season('2025/26', '皇家馬德里', 'Real Madrid', 86, 31, 25, 5, 4, 0),
@@ -176,10 +180,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '左翼',
     heightCm: 176,
     weightKg: 73,
-    marketValueEurM: 140,
-    marketValueAsOf: '2026-06-05',
+    marketValueEurM: 130,
+    marketValueAsOf: '2026-10-09',
     source: 'Transfermarkt / StatMuse / TotalSportsHub',
-    asOf: '2026-12-08',
+    asOf: '2026-12-10',
     seasons: [
       season('2024/25', '皇家馬德里', 'Real Madrid', 86, 30, 11, 8, 8, 1),
       season('2025/26', '皇家馬德里', 'Real Madrid', 86, 36, 16, 5, 8, 0),
@@ -193,10 +197,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '右翼',
     heightCm: 183,
     weightKg: null, // 來源說法不一（72kg / 76kg），不作定論
-    marketValueEurM: 200,
-    marketValueAsOf: '2026-06',
+    marketValueEurM: 220,
+    marketValueAsOf: '2026-10-09',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-10',
     seasons: [
       season('2024/25', '巴塞隆拿', 'Barcelona', 81, 35, 9, 13, null, null),
       season('2025/26', '巴塞隆拿', 'Barcelona', 81, 28, 16, 11, 1, 0),
