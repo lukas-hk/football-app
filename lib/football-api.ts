@@ -30,10 +30,22 @@ export async function getLiveMatches(): Promise<Match[]> {
   const data = await fd('/matches?status=LIVE,IN_PLAY,PAUSED');
   return data.matches ?? [];
 }
-/** 指定日期賽事（YYYY-MM-DD） */
+/** 指定日期賽事（YYYY-MM-DD，香港日期）。
+ * football-data.org 的 ?date= 參數按 UTC 日期篩選；香港一日（00:00–24:00 HKT）
+ * 對應 UTC 前一日 16:00 至當日 16:00。直接用 UTC 日期會將凌晨開波的賽事
+ * （如歐聯 01:45 HKT）撥入前一日，令「今日」顯示 0 場、「昨日」卻有
+ * 今日凌晨的賽事。改為用 dateFrom/dateTo 攞橫跨兩日的賽事，再按香港
+ * 日期窗口過濾（[前一日 16:00Z，當日 16:00Z)）。 */
 export async function getMatchesByDate(date: string): Promise<Match[]> {
-  const data = await fd(`/matches?date=${date}`);
-  return data.matches ?? [];
+  const day = new Date(`${date}T00:00:00Z`);
+  const prev = new Date(day.getTime() - 86400000).toISOString().slice(0, 10);
+  const data = await fd(`/matches?dateFrom=${prev}&dateTo=${date}`);
+  const start = new Date(`${prev}T16:00:00Z`).getTime();
+  const end = new Date(`${date}T16:00:00Z`).getTime();
+  return (data.matches ?? []).filter((m: Match) => {
+    const t = new Date(m.utcDate).getTime();
+    return t >= start && t < end;
+  });
 }
 /** 單場賽事詳情 */
 export async function getMatch(id: number) {
