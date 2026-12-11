@@ -8,7 +8,10 @@ async function fd(path: string) {
   if (!KEY) throw new Error('未設定 FOOTBALL_DATA_API_KEY，請參考 README 設定 .env.local');
   // 快取策略（慳免費額度，每分鐘 10 次）：
   // 即時賽事 10 秒；陣容 / 球員 / 聯賽球隊名單等少變數據 3600 秒；其他 60 秒。
-  const revalidate = path.includes('/matches') ? 10 : (path.includes('/teams') || path.startsWith('/persons/') || path.includes('/competitions/')) ? 3600 : 60;
+  // 球隊已完場賽事（賽前分析近 5 場、對賽往績）只會隨賽果改變，快取 3600 秒慳額度。
+  const revalidate = path.startsWith('/teams/') && path.includes('status=FINISHED')
+    ? 3600
+    : path.includes('/matches') ? 10 : (path.includes('/teams') || path.startsWith('/persons/') || path.includes('/competitions/')) ? 3600 : 60;
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'X-Auth-Token': KEY },
     next: { revalidate },
@@ -94,6 +97,20 @@ export async function getTeamRecentMatches(id: number) {
 }
 /** 球員詳情 */
 export async function getPerson(id: number) { return fd(`/persons/${id}`); }
+/** 兩隊對賽往績（賽前分析用）：取主隊近 1 年已完場賽事再篩出對賽，取最近 5 場、最新先排。
+ * 用 1 年窗口 + limit 100（球隊一年約踢 50–60 場，100 足夠覆蓋全年，唔會截走近期賽事；
+ * 2 年窗口會超過 100 場，按日期升序回傳會截走最近的對賽）。1 年內無對賽回傳空陣列，
+ * 呼叫處顯示「未有對賽紀錄」，絕不憑空填寫。 */
+export async function getHeadToHead(homeId: number, awayId: number) {
+  if (!homeId || !awayId) return [];
+  const to = new Date().toISOString().slice(0, 10);
+  const from = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
+  const data = await fd(`/teams/${homeId}/matches?status=FINISHED&dateFrom=${from}&dateTo=${to}&limit=100`);
+  const h2h = (data.matches ?? []).filter((m: any) =>
+    (m.homeTeam?.id === homeId && m.awayTeam?.id === awayId) ||
+    (m.homeTeam?.id === awayId && m.awayTeam?.id === homeId));
+  return h2h.slice(-5).reverse();
+}
 /** 球員近期比賽（免費版未必提供，呼叫失敗時由呼叫處顯示「未有數據」） */
 export async function getPersonMatches(id: number) {
   const data = await fd(`/persons/${id}/matches`);

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getMatchesByDate, getMatch, getTeamRecentMatches } from '@/lib/football-api';
+import { getMatchesByDate, getMatch, getTeamRecentMatches, getHeadToHead } from '@/lib/football-api';
 import { hkDate, hkDateTime, hkToday } from '@/lib/time';
 import { LEAGUES } from '@/lib/leagues';
 import MatchCard from '@/components/MatchCard';
@@ -82,6 +82,48 @@ function TeamForm({ team, recent }: { team: any; recent: any[] }) {
   );
 }
 
+// 對賽往績：兩隊近 1 年最近 5 次對賽（最新先排），附勝 / 和 / 負總結。
+function HeadToHead({ homeTeam, awayTeam, h2h }: { homeTeam: any; awayTeam: any; h2h: any[] }) {
+  const homeId = homeTeam?.id;
+  let homeWins = 0, draws = 0, awayWins = 0;
+  for (const r of h2h) {
+    const hs = r.score?.fullTime?.home ?? 0;
+    const as = r.score?.fullTime?.away ?? 0;
+    const homeWon = r.homeTeam?.id === homeId ? hs > as : as > hs;
+    if (hs === as) draws++;
+    else if (homeWon) homeWins++;
+    else awayWins++;
+  }
+  return (
+    <div className="mt-4 border-t pt-4">
+      <h3 className="mb-1 font-bold">對賽往績 · 近 5 次</h3>
+      <p className="mb-2 text-xs text-gray-500">只列近 1 年內已完場對賽，數據來自 football-data.org。</p>
+      {h2h.length === 0 ? (
+        <p className="text-sm text-gray-500">近 1 年未有對賽紀錄</p>
+      ) : (
+        <>
+          <p className="mb-2 text-sm">
+            <TeamName id={homeTeam?.id} name={homeTeam?.name} shortName={homeTeam?.shortName} /> <b>{homeWins} 勝</b> · {draws} 和 · <b>{awayWins} 勝</b> <TeamName id={awayTeam?.id} name={awayTeam?.name} shortName={awayTeam?.shortName} />
+          </p>
+          <ul className="space-y-1.5 text-sm">
+            {h2h.map((r: any) => (
+              <li key={r.id}>
+                <Link href={`/matches?id=${r.id}`} className="flex items-center gap-2 hover:underline">
+                  <span className="w-9 shrink-0 text-xs text-gray-500">{hkMD(r.utcDate)}</span>
+                  <span className="w-14 shrink-0 truncate text-xs text-gray-500">{leagueZh(r.competition?.code) ?? r.competition?.code ?? ''}</span>
+                  <span className="min-w-0 flex-1 truncate"><TeamName id={r.homeTeam?.id} name={r.homeTeam?.name} shortName={r.homeTeam?.shortName} /></span>
+                  <span className="tnum shrink-0 font-bold">{r.score?.fullTime?.home}:{r.score?.fullTime?.away}</span>
+                  <span className="min-w-0 flex-1 truncate text-right"><TeamName id={r.awayTeam?.id} name={r.awayTeam?.name} shortName={r.awayTeam?.shortName} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default async function MatchesPage({ searchParams }: { searchParams: { date?: string; id?: string } }) {
   // 單場詳情
   if (searchParams.id) {
@@ -89,13 +131,15 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
       const m: any = await getMatch(Number(searchParams.id));
       const live = ['LIVE', 'IN_PLAY', 'PAUSED'].includes(m.status);
       const unstarted = ['TIMED', 'SCHEDULED'].includes(m.status);
-      // 賽前分析：兩隊近 5 場（各自獨立取數，一方失敗只顯示「未有數據」，唔影響另一方）
-      const [homeFormRes, awayFormRes] = await Promise.allSettled([
+      // 賽前分析：兩隊近 5 場 + 對賽往績（各自獨立取數，一方失敗只顯示「未有數據」，唔影響其他）
+      const [homeFormRes, awayFormRes, h2hRes] = await Promise.allSettled([
         getTeamRecentMatches(m.homeTeam?.id),
         getTeamRecentMatches(m.awayTeam?.id),
+        getHeadToHead(m.homeTeam?.id, m.awayTeam?.id),
       ]);
       const homeRecent = homeFormRes.status === 'fulfilled' ? homeFormRes.value : [];
       const awayRecent = awayFormRes.status === 'fulfilled' ? awayFormRes.value : [];
+      const h2h = h2hRes.status === 'fulfilled' ? h2hRes.value : [];
       return (
         <div className="space-y-4">
           <Link href="/matches" className="text-sm text-primary">← 返回比賽中心</Link>
@@ -143,7 +187,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               </ul>
             </div>
           )}
-          {/* 賽前分析：兩隊近 5 場賽果（勝 / 和 / 負圓點由新到舊，撳入逐場詳情） */}
+          {/* 賽前分析：兩隊近 5 場賽果（勝 / 和 / 負圓點由新到舊，撳入逐場詳情）+ 對賽往績 */}
           <div className="rounded bg-white p-4 shadow-sm">
             <h2 className="mb-1 font-bold">賽前分析 · 近 5 場</h2>
             <p className="mb-3 text-xs text-gray-500">只列 60 日內已完場賽事，數據來自 football-data.org；主 / 客以該場實際主客為準。</p>
@@ -151,6 +195,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               <TeamForm team={m.homeTeam} recent={homeRecent} />
               <TeamForm team={m.awayTeam} recent={awayRecent} />
             </div>
+            <HeadToHead homeTeam={m.homeTeam} awayTeam={m.awayTeam} h2h={h2h} />
           </div>
           <div className="rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
             {(!m.goals || m.goals.length === 0) && '賽況數據（入球者、換人、統計等）未由免費數據源提供；現階段只顯示比分與球隊資料，詳細事件數據待接通更完整的數據源（見路線圖）。'}

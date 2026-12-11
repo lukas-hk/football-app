@@ -426,10 +426,14 @@ const HK_TERM_FIXES: [string, string][] = [
 // 需用正則處理的短詞（避免誤傷已有完整寫法）：
 // 巴塞（但唔包括已有「巴塞隆拿 / 巴塞隆納」）、拜仁（唔包括「拜仁慕尼黑」）、
 // 貝迪斯（唔包括已有「皇家貝迪斯」）、萊比錫（唔包括已有「RB萊比錫」）。
+// 注意：翻譯前預換 / Google 譯文經常寫成「RB 萊比錫」「皇家 貝迪斯」（中間有空格），
+// 唔先合併的話，後面 (?<!RB) / (?<!皇家) 會誤判（前面係空格唔係 RB），變成「RB RB萊比錫」。
 const HK_TERM_REGEX_FIXES: [RegExp, string][] = [
   [/巴塞(?!隆拿|隆納)/g, '巴塞隆拿'],
   [/拜仁(?!慕尼黑)/g, '拜仁慕尼黑'],
+  [/皇家\s+貝迪斯/g, '皇家貝迪斯'],
   [/(?<!皇家)貝迪斯/g, '皇家貝迪斯'],
+  [/RB\s+萊比錫/g, 'RB萊比錫'],
   [/(?<!RB)萊比錫/g, 'RB萊比錫'],
 ];
 const SORTED_TERM_FIXES = [...HK_TERM_FIXES].sort((a, b) => b[0].length - a[0].length);
@@ -499,7 +503,7 @@ export function preSubstituteNames(text: string): string {
 // ── 翻譯（主：Google 免費端點；後備：MyMemory 免費 API；記憶體快取 24 小時）──
 //    快取鍵包含版本號：修正 hkFix 詞表後要令舊翻譯失效、重新翻譯，
 //    唔好令已譯錯的標題留喺快取 24 小時。
-const TRANSLATE_CACHE_VERSION = 'hkfix-2026-12-09-v4';
+const TRANSLATE_CACHE_VERSION = 'hkfix-2026-12-11-v5';
 const translateCache = new Map<string, { text: string; at: number }>();
 const TRANSLATE_TTL_MS = 24 * 3600 * 1000;
 
