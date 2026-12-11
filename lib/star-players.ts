@@ -12,6 +12,14 @@
 // 只踢歐聯及英冠；英冠相關球隊侯城／高雲地利／葉士域治亦無比賽），
 // 故 2026/27 聯賽數字全部不變；耶馬／麥巴比／雲尼斯奧斯身價按
 // Transfermarkt 2026 年 10 月 9 日更新修正（多家媒體一致報導）。
+// 2026-12-12 覆核：12 月 8–11 日相關球隊無聯賽賽事（英超第 15 輪
+// 12 月 12 日才開踢；12 月 11 日西甲／德甲／意甲各一場皆與名單球員無關），
+// 故 2026/27 聯賽數字全部不變。身價修正：梅斯亞拉按 Transfermarkt
+// 2026 年 12 月 9 日德甲更新由 €100m 跌至 €50m（簡尼維持 €60m）；
+// 另補回 2026 年 10 月 7 日英超身價更新中此前漏記的數字
+// （賴斯／彭馬／羅渣士／祖奧·柏度／華迪斯／伊沙克／奧迪加特／加普／
+// 科頓／伊斯／基奧基尼斯／沙迪／古度斯），馬迪達 €30m、迪布尼 €8m
+// 為 Transfermarkt 現價（更新日期未能核實，留空）。
 
 export type SeasonStat = {
   season: string; // 例：2024/25
@@ -95,10 +103,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 178,
     weightKg: 68,
-    marketValueEurM: null,
-    marketValueAsOf: null,
+    marketValueEurM: 80,
+    marketValueAsOf: '2026-10-07',
     source: 'FBref / Football Fallout / TheStatsAPI',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '阿仙奴', 'Arsenal', 57, 30, 3, 8, 4, 0),
       season('2025/26', '阿仙奴', 'Arsenal', 57, 24, 1, 6, 0, 0),
@@ -112,10 +120,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: null,
     weightKg: null,
-    marketValueEurM: 100,
-    marketValueAsOf: '2025/26 賽季',
+    marketValueEurM: 120,
+    marketValueAsOf: '2026-10-07',
     source: 'FBref / FootyStats / ScoutRox',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '阿仙奴', 'Arsenal', 57, 35, 4, 7, 6, 1),
       season('2025/26', '阿仙奴', 'Arsenal', 57, 36, 4, 5, 3, 0),
@@ -130,9 +138,9 @@ export const STAR_PLAYERS: StarPlayer[] = [
     heightCm: 188,
     weightKg: 86,
     marketValueEurM: 60,
-    marketValueAsOf: '2026-05-27',
+    marketValueAsOf: '2026-12-09',
     source: 'Transfermarkt / Bundesliga 官網 / StatMuse',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '拜仁慕尼黑', 'Bayern', 5, 31, 26, 8, null, null),
       season('2025/26', '拜仁慕尼黑', 'Bayern', 5, 31, 36, 5, 1, 0),
@@ -214,10 +222,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '進攻中場',
     heightCm: null,
     weightKg: null,
-    marketValueEurM: 100,
-    marketValueAsOf: '2026-08-23',
+    marketValueEurM: 50,
+    marketValueAsOf: '2026-12-09',
     source: 'Transfermarkt / FBref / FootyStats',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '拜仁慕尼黑', 'Bayern', 5, 25, 12, 2, 3, 0),
       season('2025/26', '拜仁慕尼黑', 'Bayern', 5, 15, 3, 4, 1, 0),
@@ -231,10 +239,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 181,
     weightKg: null,
-    marketValueEurM: null,
+    marketValueEurM: 8,
     marketValueAsOf: null,
     source: 'StatMuse / FootyStats / TheStatsAPI',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '曼城', 'Man City', 65, 28, 4, 7, 2, 0),
       season('2025/26', '拿玻里', 'Napoli', 113, 18, 5, 2, 1, 0),
@@ -248,10 +256,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '進攻中場',
     heightCm: null,
     weightKg: null,
-    marketValueEurM: 99,
-    marketValueAsOf: '2025/26 賽季',
+    marketValueEurM: 110,
+    marketValueAsOf: '2026-10-07',
     source: 'ScoutRox / StatMuse / Football Fallout',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '車路士', 'Chelsea', 61, 37, 15, 8, 7, 0),
       season('2025/26', '車路士', 'Chelsea', 61, 26, 10, 1, 5, 0),
@@ -284,10 +292,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 192,
     weightKg: 77,
-    marketValueEurM: 85,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 90,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '紐卡素', 'Newcastle', 67, 34, 23, 6, 1, 0),
       season('2025/26', '利物浦', 'Liverpool', 64, 14, 3, 1, 0, 0),
@@ -301,10 +309,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 177,
     weightKg: 71,
-    marketValueEurM: 100,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 85,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '利華古遜', 'Leverkusen', 15, 31, 10, 12, 3, 0),
       season('2025/26', '利物浦', 'Liverpool', 64, 33, 5, 3, 1, 0),
@@ -335,10 +343,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 193,
     weightKg: 76,
-    marketValueEurM: 60,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 75,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '利物浦', 'Liverpool', 64, 35, 10, 4, 5, 0),
       season('2025/26', '利物浦', 'Liverpool', 64, 36, 7, 5, 3, 0),
@@ -386,10 +394,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 189,
     weightKg: 86, // 另有來源指 92–94kg，未定論
-    marketValueEurM: 65,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 55,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '士砵亭', 'Sporting CP', 0, 33, 39, 7, 4, 0),
       season('2025/26', '阿仙奴', 'Arsenal', 57, 36, 14, 1, 5, 0),
@@ -403,10 +411,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 178,
     weightKg: 67,
-    marketValueEurM: 65,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 60,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '水晶宮', 'Crystal Palace', 354, 34, 8, 8, 1, 0),
       season('2025/26', '水晶宮', 'Crystal Palace', 354, 1, 0, 0, 0, 0),
@@ -455,10 +463,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 171,
     weightKg: 70,
-    marketValueEurM: 70,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 65,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '曼城', 'Man City', 65, 28, 7, 2, 2, 0),
       season('2025/26', '曼城', 'Man City', 65, 33, 7, 5, 4, 0),
@@ -608,10 +616,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 186,
     weightKg: 70,
-    marketValueEurM: 80,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 100,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '白禮頓', 'Brighton', 397, 27, 10, 6, 4, 1),
       season('2025/26', '車路士', 'Chelsea', 61, 35, 15, 5, 5, 0),
@@ -643,10 +651,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 177,
     weightKg: 70,
-    marketValueEurM: 50,
-    marketValueAsOf: '2026-06-03',
+    marketValueEurM: 45,
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '韋斯咸', 'West Ham', 563, 32, 5, 3, 2, 1),
       season('2025/26', '熱刺', 'Tottenham', 73, 19, 2, 5, 3, 0),
@@ -711,10 +719,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: 187,
     weightKg: 80,
-    marketValueEurM: null, // 未能核實有日期的 Transfermarkt 身價（坊間估值 €100m–€120m 不一）
-    marketValueAsOf: null,
+    marketValueEurM: 120, // 未能核實有日期的 Transfermarkt 身價（坊間估值 €100m–€120m 不一）
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '阿士東維拉', 'Aston Villa', 58, 37, 8, 10, 10, 0),
       season('2025/26', '阿士東維拉', 'Aston Villa', 58, 37, 10, 6, 7, 0),
@@ -728,10 +736,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 192,
     weightKg: 84,
-    marketValueEurM: 29,
+    marketValueEurM: 30,
     marketValueAsOf: null, // 身價日期未能核實
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '水晶宮', 'Crystal Palace', 354, 37, 14, 2, 2, 0),
       season('2025/26', '水晶宮', 'Crystal Palace', 354, 32, 12, 0, 2, 0),
@@ -796,10 +804,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '前鋒',
     heightCm: 183,
     weightKg: 74,
-    marketValueEurM: null, // 未能核實有日期的 Transfermarkt 身價（坊間 €46m–€52m 不一）
-    marketValueAsOf: null,
+    marketValueEurM: 50, // 未能核實有日期的 Transfermarkt 身價（坊間 €46m–€52m 不一）
+    marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-12',
     seasons: [
       season('2024/25', '賓福特', 'Brentford', 402, 38, 11, 2, 3, 0),
       season('2025/26', '賓福特', 'Brentford', 402, 35, 8, 3, 6, 1),
