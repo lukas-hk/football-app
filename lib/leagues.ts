@@ -22,3 +22,27 @@ export type LeagueCode = (typeof LEAGUES)[number]['code'];
 
 /** 頂部膠囊列的 14 個聯賽（不包括世界盃）。 */
 export const CAPSULE_LEAGUES = LEAGUES.slice(0, 14);
+
+/** 賽事（聯賽 / 盃賽）中文名：先按 football-data.org 代碼，再按英文名後備。
+ *  對照表無嘅回傳英文原名，唔編造。 */
+const COMPETITION_ZH_BY_CODE: Record<string, string> = {
+  PL: '英超', ELC: '英冠', PD: '西甲', BL1: '德甲', BL2: '德乙',
+  SA: '意甲', FL1: '法甲', FL2: '法乙', DED: '荷甲', PPL: '葡超',
+  CL: '歐聯', EL: '歐霸', ECL: '歐協聯', WC: '世界盃', EC: '歐洲國家盃',
+  BSA: '巴甲', CLI: '南美自由盃', MLS: '美職', SPL: '蘇超', TSL: '土超',
+  J1: '日職', FAC: '英格蘭足總盃', EFL: '英格蘭聯賽盃',
+};
+const COMPETITION_ZH_BY_NAME: Record<string, string> = {
+  'Premier League': '英超', Championship: '英冠', 'La Liga': '西甲',
+  'Primera Division': '西甲', Bundesliga: '德甲', '2. Bundesliga': '德乙',
+  'Serie A': '意甲', 'Serie B': '意乙', 'Ligue 1': '法甲', 'Ligue 2': '法乙',
+  Eredivisie: '荷甲', 'Primeira Liga': '葡超',
+  'UEFA Champions League': '歐聯', 'UEFA Europa League': '歐霸',
+  'UEFA Europa Conference League': '歐協聯', 'FIFA World Cup': '世界盃',
+  'Campeonato Brasileiro Série A': '巴甲', 'Copa Libertadores': '南美自由盃',
+};
+export function competitionZh(code?: string | null, name?: string | null): string {
+  if (code && COMPETITION_ZH_BY_CODE[code]) return COMPETITION_ZH_BY_CODE[code];
+  if (name && COMPETITION_ZH_BY_NAME[name]) return COMPETITION_ZH_BY_NAME[name];
+  return name ?? code ?? '其他賽事';
+}

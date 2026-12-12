@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getMatchesByDate, getMatch, getTeamRecentMatches, getHeadToHead } from '@/lib/football-api';
 import { hkDate, hkDateTime, hkToday } from '@/lib/time';
-import { LEAGUES } from '@/lib/leagues';
+import { competitionZh } from '@/lib/leagues';
 import MatchCard from '@/components/MatchCard';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
@@ -38,7 +38,8 @@ function hkMD(d: string): string {
 }
 /** 聯賽代碼 → 中文名（搵唔到就回傳 null，由呼叫處決定顯示英文名定代碼，唔編造）。 */
 function leagueZh(code?: string | null): string | null {
-  return LEAGUES.find((l) => l.code === code)?.name ?? null;
+  const zh = competitionZh(code, null);
+  return zh === (code ?? '其他賽事') ? null : zh;
 }
 
 // 賽前分析：球隊近 5 場（勝 / 和 / 負圓點 + 逐場賽果，撳入嗰場詳情）。
@@ -217,7 +218,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
   try { matches = await getMatchesByDate(date); } catch (e: any) { error = e.message; }
   const groups = new Map<string, any[]>();
   for (const m of matches) {
-    const key = m.competition?.name ?? '其他';
+    const key = competitionZh(m.competition?.code, m.competition?.name);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(m);
   }

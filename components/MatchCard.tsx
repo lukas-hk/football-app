@@ -3,6 +3,7 @@ import type { Match } from '@/lib/football-api';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
 import { hkDateTime } from '@/lib/time';
+import { competitionZh } from '@/lib/leagues';
 
 // 近況點：勝綠 / 和灰 / 負紅（由積分榜 form 欄攞，例 "W,W,D,L,W"）；
 // 無數據時唔顯示，絕不憑空填寫。
@@ -35,7 +36,7 @@ export default function MatchCard({ m, homeForm, awayForm }: { m: Match; homeFor
   return (
     <Link href={`/matches?id=${m.id}`} className="block rounded-xl bg-white p-3 shadow-sm">
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
-        <span className="truncate">{m.competition.name}</span>
+        <span className="truncate">{competitionZh(m.competition.code, m.competition.name)}</span>
         <span className="shrink-0">
           {live ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-live px-2 py-0.5 font-bold text-white">

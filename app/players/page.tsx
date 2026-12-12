@@ -1,4 +1,5 @@
 import { getPerson, getPersonMatches, getTeam, getCompetitionTeams } from '@/lib/football-api';
+import { positionZh, nationalityZh } from '@/lib/player-meta';
 import { zhName } from '@/lib/player-names';
 import { zhTeamName } from '@/lib/team-names';
 import { getStarPlayer } from '@/lib/star-players';
@@ -53,7 +54,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
               <div className="min-w-0">
                 <h1 className="text-2xl font-bold">{zh ?? p.name}</h1>
                 {zh && <p className="text-sm text-blue-200">{p.name}</p>}
-                <p className="mt-1 text-sm text-blue-100">{p.nationality ?? '—'} · {p.position ?? '—'}</p>
+                <p className="mt-1 text-sm text-blue-100">{nationalityZh(p.nationality) || '—'} · {positionZh(p.position) || '—'}</p>
                 <p className="mt-1 flex items-center gap-2 text-sm">
                   <TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={24} />
                   <TeamName id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} />
@@ -65,7 +66,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div className="rounded bg-white/10 p-2"><div className="text-xs text-blue-200">年齡</div><div className="font-bold">{age}</div></div>
               <div className="rounded bg-white/10 p-2"><div className="text-xs text-blue-200">球隊 / 號碼</div><div className="truncate font-bold"><TeamName id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} />{p.shirtNumber != null ? ` · ${p.shirtNumber} 號` : ''}</div></div>
-              <div className="rounded bg-white/10 p-2"><div className="text-xs text-blue-200">位置</div><div className="font-bold">{p.position ?? '—'}</div></div>
+              <div className="rounded bg-white/10 p-2"><div className="text-xs text-blue-200">位置</div><div className="font-bold">{positionZh(p.position) || '—'}</div></div>
             </div>
           </div>
 
@@ -145,8 +146,8 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
                 {zh && <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">中文名</dt><dd className="font-medium">{zh}</dd></div>}
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">出生日期</dt><dd className="font-medium">{p.dateOfBirth ?? '—'}</dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">年齡</dt><dd className="font-medium">{age}</dd></div>
-                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">國籍</dt><dd className="font-medium">{p.nationality ?? '—'}</dd></div>
-                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">位置</dt><dd className="font-medium">{p.position ?? '—'}</dd></div>
+                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">國籍</dt><dd className="font-medium">{nationalityZh(p.nationality) || '—'}</dd></div>
+                <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">位置</dt><dd className="font-medium">{positionZh(p.position) || '—'}</dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">現效力球隊</dt><dd className="flex items-center gap-2 font-medium"><TeamCrest src={p.currentTeam?.crest} name={p.currentTeam?.name ?? ''} size={20} /><TeamName link id={p.currentTeam?.id} name={p.currentTeam?.name} shortName={p.currentTeam?.shortName} /></dd></div>
                 <div className="flex justify-between border-b pb-2"><dt className="text-gray-500">球衣號碼</dt><dd className="font-medium">{p.shirtNumber ?? '—'}</dd></div>
                 {curated && (
@@ -180,7 +181,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
           <TeamCrest src={team.crest} name={team.name} size={48} />
           <div><h2 className="text-lg font-bold"><TeamName id={team.id} name={team.name} shortName={team.shortName} /></h2><p className="text-sm text-gray-500">撳球員查看詳情</p></div>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} aria-label={`睇${zhName(p.name) ?? p.name}球員詳情`} className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"><PlayerAvatar name={p.name} size={36} /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-primary">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></span><span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span></a>)}</div>
+        <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} aria-label={`睇${zhName(p.name) ?? p.name}球員詳情`} className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"><PlayerAvatar name={p.name} size={36} /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-primary">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{positionZh(p.position)} · {nationalityZh(p.nationality)}</span></span><span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span></a>)}</div>
       </div>
     );
   }
@@ -235,7 +236,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
                   <PlayerAvatar name={p.name} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium text-primary">{p.zh ?? p.name}{p.zh && <span className="ml-1 text-xs font-normal text-gray-400">{p.name}</span>}</span>
-                    <span className="text-xs text-gray-500">{p.position ?? ''}{p.shirtNumber != null ? ` · ${p.shirtNumber} 號` : ''} · {p.nationality ?? ''}</span>
+                    <span className="text-xs text-gray-500">{positionZh(p.position)}{p.shirtNumber != null ? ` · ${p.shirtNumber} 號` : ''} · {nationalityZh(p.nationality)}</span>
                   </span>
                   <span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span>
                 </a>

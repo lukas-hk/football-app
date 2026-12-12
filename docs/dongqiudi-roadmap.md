@@ -94,3 +94,8 @@
 - 絕不加入賠率、博彩、廣告、商店
 - 數據要講明來源；示範資料要標示；精選數據要標明截至日期，唔當係即時數據
 - 免費額度優先：football-data.org 免費版每分鐘 10 次請求，靠伺服器快取慳額度
+
+### 2026-12-12 每日完善
+- **全站中文化補漏**：檢查已部署頁面發現球員頁／球隊頁位置（Goalkeeper 等）同國籍（Netherlands 等）仍顯示英文、比賽中心分組標題同 MatchCard 聯賽名顯示英文（Bundesliga / Championship 等）、部分球隊缺中文名（Coventry City、HSV、Schalke、Frosinone、Bolton、Wrexham、Arouca）。
+- 新增 `lib/player-meta.ts`（位置 + 約 110 個國籍香港中文對照，無對照保留英文原名）；`lib/leagues.ts` 新增 `competitionZh()`（按代碼優先、名稱後備，含英冠／德乙／歐協聯等），比賽中心分組標題同 MatchCard 改用中文聯賽名；`lib/team-names.ts` 補 8 隊香港媒體慣用譯名（高雲地利、漢堡、史浩克04、費辛隆尼、保頓、域斯咸、阿羅卡）。
+- 一併推送同日球星身價更新（`lib/star-players.ts`，Transfermarkt 2026-12-09 德甲更新等，來源已註明於檔案）。

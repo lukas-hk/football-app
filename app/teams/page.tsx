@@ -1,4 +1,5 @@
 import { getTeam, getCompetitionTeams } from '@/lib/football-api';
+import { positionZh, nationalityZh } from '@/lib/player-meta';
 import { zhName } from '@/lib/player-names';
 import { zhTeamName } from '@/lib/team-names';
 import { POPULAR_TEAMS } from '@/lib/teams';
@@ -49,7 +50,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: { id?:
             </div>
           </div>
           <h3 className="font-bold">球員陣容 <span className="text-xs font-normal text-muted">— 撳球員名睇詳情 ›</span></h3>
-          <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} aria-label={`睇${zhName(p.name) ?? p.name}球員詳情`} className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"><PlayerAvatar name={p.name} size={36} /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-primary">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{p.position ?? ''} · {p.nationality ?? ''}</span></span><span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span></a>)}</div>
+          <div className="grid gap-2 sm:grid-cols-2">{(team.squad ?? []).map((p: any) => <a key={p.id} href={`/players?id=${p.id}`} aria-label={`睇${zhName(p.name) ?? p.name}球員詳情`} className="flex min-h-[52px] items-center gap-3 rounded bg-white p-3 shadow-sm active:bg-green-50"><PlayerAvatar name={p.name} size={36} /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-primary">{zhName(p.name) ?? p.name}</span><span className="text-xs text-gray-500">{positionZh(p.position)} · {nationalityZh(p.nationality)}</span></span><span className="shrink-0 text-lg font-bold text-primary" aria-hidden>›</span></a>)}</div>
         </div>
       )}
     </div>
