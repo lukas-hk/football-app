@@ -54,9 +54,11 @@ export async function getMatchesByDate(date: string): Promise<Match[]> {
 export async function getMatch(id: number) {
   return fd(`/matches/${id}`);
 }
-/** 聯賽射手榜（免費版有提供；失敗時由呼叫處用精選數據代替） */
+/** 聯賽射手榜（免費版有提供；失敗時由呼叫處用精選數據代替）。
+ * API 預設只回傳 10 名，明確要求 limit=20 先顯示到完整前 20 名；
+ * 回傳每項除 goals 外通常仲有 assists / playedMatches，呼叫處有先顯示、無就顯示「—」。 */
 export async function getScorers(code: string) {
-  const data = await fd(`/competitions/${code}/scorers`);
+  const data = await fd(`/competitions/${code}/scorers?limit=20`);
   return data.scorers ?? [];
 }
 /** 指定聯賽即日賽事 */

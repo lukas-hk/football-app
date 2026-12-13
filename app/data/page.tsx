@@ -53,14 +53,16 @@ export default async function DataPage({ searchParams }: { searchParams: { tab?:
       body = (
         <div className="rounded bg-white p-4 shadow-sm">
           <table className="w-full text-sm">
-            <thead><tr className="border-b text-left text-gray-500"><th className="py-2">#</th><th>球員</th><th>球隊</th><th>入球</th></tr></thead>
+            <thead><tr className="border-b text-left text-gray-500"><th className="py-2">#</th><th>球員</th><th>球隊</th><th>入球</th><th>助攻</th><th>出場</th></tr></thead>
             <tbody>
               {scorers.slice(0, 20).map((s: any, i: number) => (
                 <tr key={s.player.id} className="border-b">
                   <td className="py-2">{i + 1}</td>
                   <td><a href={`/players?id=${s.player.id}`} className="font-medium">{zhName(s.player.name) ?? s.player.name}{zhName(s.player.name) && <span className="ml-1 text-xs font-normal text-gray-400">{s.player.name}</span>}</a></td>
                   <td><span className="flex items-center gap-2"><TeamCrest src={s.team?.crest} name={s.team?.name ?? ''} size={22} /><TeamName id={s.team?.id} name={s.team?.name} shortName={s.team?.shortName} /></span></td>
-                  <td className="font-bold">{s.goals ?? '—'}</td>
+                  <td className="tnum font-bold">{s.goals ?? '—'}</td>
+                  <td className="tnum">{s.assists ?? '—'}</td>
+                  <td className="tnum">{s.playedMatches ?? '—'}</td>
                 </tr>
               ))}
             </tbody>

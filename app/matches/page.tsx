@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getMatchesByDate, getMatch, getTeamRecentMatches, getHeadToHead } from '@/lib/football-api';
 import { hkDate, hkDateTime, hkToday } from '@/lib/time';
 import { competitionZh } from '@/lib/leagues';
+import { zhName } from '@/lib/player-names';
 import MatchCard from '@/components/MatchCard';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
@@ -18,6 +19,29 @@ const STATUS_ZH: Record<string, string> = {
 };
 function statusLabel(s: string): string {
   return STATUS_ZH[s] ?? s;
+}
+
+/** 事件球員名：香港中文名為主（馬會譯音），英文原名細灰字於旁；有編號可撳入球員詳情。
+ * 無中文對照就顯示英文原名，絕不憑空翻譯。 */
+function EventPlayer({ player }: { player: any }) {
+  const en = player?.name ?? '—';
+  const zh = player?.name ? zhName(player.name) : null;
+  const inner = (
+    <>
+      <span className="font-medium">{zh ?? en}</span>
+      {zh && <span className="ml-1 text-xs font-normal text-gray-400">{en}</span>}
+    </>
+  );
+  return player?.id ? (
+    <Link href={`/players?id=${player.id}`} className="hover:underline">{inner}</Link>
+  ) : (
+    <span>{inner}</span>
+  );
+}
+
+/** 黃紅牌中文標籤（YELLOW_RED = 兩黃一紅）。 */
+function cardLabel(card?: string): string {
+  return card === 'RED' ? '紅牌' : card === 'YELLOW_RED' ? '兩黃一紅' : '黃牌';
 }
 
 /** 近 5 場：由該隊角度計勝 / 和 / 負。 */
@@ -153,6 +177,9 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               <span className="flex flex-col items-center gap-1"><TeamCrest src={m.awayTeam?.crest} name={m.awayTeam?.name ?? ''} size={48} /><TeamName id={m.awayTeam?.id} name={m.awayTeam?.name} shortName={m.awayTeam?.shortName} /></span>
             </div>
             <p className="mt-3 text-sm font-bold text-live">{live ? `● 直播 ${m.minute ?? ''}` : statusLabel(m.status)}</p>
+            {!unstarted && m.score?.halfTime?.home != null && m.score?.halfTime?.away != null && (
+              <p className="mt-1 text-sm text-gray-500">半場 <span className="tnum font-bold">{m.score.halfTime.home} : {m.score.halfTime.away}</span></p>
+            )}
             {m.venue && <p className="mt-1 text-sm text-gray-500">球場：{m.venue}</p>}
           </div>
           {/* 入球事件：免費數據源有提供時顯示（入球者、分鐘、助攻、十二碼 / 烏龍標示）；無數據時唔憑空填寫 */}
@@ -161,11 +188,14 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               <h2 className="mb-2 font-bold">入球</h2>
               <ul className="space-y-1.5 text-sm">
                 {m.goals.map((g: any, i: number) => (
-                  <li key={i} className="flex items-center gap-2">
+                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="tnum w-10 shrink-0 font-bold text-live">{g.minute}&apos;</span>
-                    <span className="font-medium">{g.scorer?.name ?? '—'}</span>
-                    {g.assist?.name && <span className="text-gray-500">助攻：{g.assist.name}</span>}
-                    <span className="text-gray-500">{g.team?.name ?? ''}</span>
+                    <EventPlayer player={g.scorer} />
+                    {g.assist?.name && <span className="text-gray-500">助攻：<EventPlayer player={g.assist} /></span>}
+                    <span className="text-gray-500"><TeamName id={g.team?.id} name={g.team?.name} shortName={g.team?.shortName} /></span>
+                    {g.score?.home != null && g.score?.away != null && (
+                      <span className="tnum rounded bg-gray-100 px-1.5 text-xs font-bold">{g.score.home} : {g.score.away}</span>
+                    )}
                     {g.type === 'PENALTY' && <span className="rounded bg-gray-100 px-1.5 text-xs">十二碼</span>}
                     {g.type === 'OWN_GOAL' && <span className="rounded bg-gray-100 px-1.5 text-xs">烏龍</span>}
                   </li>
@@ -178,11 +208,31 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
               <h2 className="mb-2 font-bold">黃牌 / 紅牌</h2>
               <ul className="space-y-1.5 text-sm">
                 {m.bookings.map((b: any, i: number) => (
-                  <li key={i} className="flex items-center gap-2">
+                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="tnum w-10 shrink-0 font-bold">{b.minute}&apos;</span>
-                    <span className={`inline-block h-3 w-2.5 rounded-sm ${b.card === 'RED' ? 'bg-live' : 'bg-yellow-400'}`} />
-                    <span className="font-medium">{b.player?.name ?? '—'}</span>
-                    <span className="text-gray-500">{b.team?.name ?? ''}</span>
+                    <span className={`inline-block h-3 w-2.5 shrink-0 rounded-sm ${b.card === 'YELLOW' || !b.card ? 'bg-yellow-400' : 'bg-live'}`} />
+                    <span className="text-xs font-bold">{cardLabel(b.card)}</span>
+                    <EventPlayer player={b.player} />
+                    <span className="text-gray-500"><TeamName id={b.team?.id} name={b.team?.name} shortName={b.team?.shortName} /></span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {/* 換人事件：免費數據源有提供 substitutions 時先顯示（入 / 出球員中文名），無數據唔憑空填寫 */}
+          {Array.isArray(m.substitutions) && m.substitutions.some((s: any) => s?.playerIn?.name || s?.playerOut?.name) && (
+            <div className="rounded bg-white p-4 shadow-sm">
+              <h2 className="mb-2 font-bold">換人</h2>
+              <ul className="space-y-1.5 text-sm">
+                {m.substitutions.filter((s: any) => s?.playerIn?.name || s?.playerOut?.name).map((s: any, i: number) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span className="tnum w-10 shrink-0 font-bold">{s.minute}&apos;</span>
+                    <span className="font-bold text-primary">入</span>
+                    <EventPlayer player={s.playerIn} />
+                    <span className="text-gray-400">⇄</span>
+                    <span className="font-bold text-live">出</span>
+                    <EventPlayer player={s.playerOut} />
+                    <span className="text-gray-500"><TeamName id={s.team?.id} name={s.team?.name} shortName={s.team?.shortName} /></span>
                   </li>
                 ))}
               </ul>
@@ -199,8 +249,8 @@ export default async function MatchesPage({ searchParams }: { searchParams: { da
             <HeadToHead homeTeam={m.homeTeam} awayTeam={m.awayTeam} h2h={h2h} />
           </div>
           <div className="rounded bg-white p-4 text-sm text-gray-500 shadow-sm">
-            {(!m.goals || m.goals.length === 0) && '賽況數據（入球者、換人、統計等）未由免費數據源提供；現階段只顯示比分與球隊資料，詳細事件數據待接通更完整的數據源（見路線圖）。'}
-            {m.goals && m.goals.length > 0 && '以上入球資料來自 football-data.org；換人、射門等統計未由免費數據源提供。'}
+            {(!m.goals || m.goals.length === 0) && (!m.substitutions || m.substitutions.length === 0) && '賽況數據（入球者、換人、統計等）未由免費數據源提供；現階段只顯示比分與球隊資料，詳細事件數據待接通更完整的數據源（見路線圖）。'}
+            {((m.goals && m.goals.length > 0) || (m.substitutions && m.substitutions.length > 0)) && '以上事件資料來自 football-data.org；射門、控球等統計未由免費數據源提供。'}
           </div>
         </div>
       );

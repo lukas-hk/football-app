@@ -99,3 +99,8 @@
 - **全站中文化補漏**：檢查已部署頁面發現球員頁／球隊頁位置（Goalkeeper 等）同國籍（Netherlands 等）仍顯示英文、比賽中心分組標題同 MatchCard 聯賽名顯示英文（Bundesliga / Championship 等）、部分球隊缺中文名（Coventry City、HSV、Schalke、Frosinone、Bolton、Wrexham、Arouca）。
 - 新增 `lib/player-meta.ts`（位置 + 約 110 個國籍香港中文對照，無對照保留英文原名）；`lib/leagues.ts` 新增 `competitionZh()`（按代碼優先、名稱後備，含英冠／德乙／歐協聯等），比賽中心分組標題同 MatchCard 改用中文聯賽名；`lib/team-names.ts` 補 8 隊香港媒體慣用譯名（高雲地利、漢堡、史浩克04、費辛隆尼、保頓、域斯咸、阿羅卡）。
 - 一併推送同日球星身價更新（`lib/star-players.ts`，Transfermarkt 2026-12-09 德甲更新等，來源已註明於檔案）。
+
+### 2026-12-13 每日完善
+- **單場詳情事件中文化 + 圖文直播補完**：檢查發現入球／助攻／黃紅牌事件仍顯示英文球員名同英文隊名。新增 EventPlayer（香港中文名為主、英文細字於旁、有編號撳入球員詳情、無對照保留英文）；事件隊名改用 TeamName 中文名；黃紅牌加中文標籤（黃牌／紅牌／兩黃一紅，YELLOW_RED 正確顯示紅色）；入球行加該球後即時比分（如數據有提供）；比分卡加半場比分（如數據有提供）。
+- **換人事件**：單場詳情新增「換人」分區，football-data.org 有提供 substitutions 時顯示分鐘、入／出球員（中文名）同球隊；無數據唔顯示、唔憑空填寫。
+- **射手榜真數據補完**：`getScorers` 明確要求 `limit=20`（API 預設只回 10 名，之前介面截 20 名都只顯示到 10 名）；即時射手榜加「助攻」「出場」欄，數據源有先顯示、無就顯示「—」。
