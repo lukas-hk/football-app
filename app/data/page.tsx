@@ -96,7 +96,41 @@ export default async function DataPage({ searchParams }: { searchParams: { tab?:
     }
   } else {
     const curated = CURATED_SCORERS[code];
-    if (curated) {
+    // 無精選助攻榜的聯賽（意甲 / 德甲 / 法甲 / 歐聯）：用即時射手榜回傳的
+    // assists 欄位按助攻排序。範圍只限射手榜前 20 名球員，唔係完整助攻榜，
+    // 介面會清楚標明，唔冒充全聯賽排名。港超不在免費 API 覆蓋範圍，唔查詢。
+    let liveAssists: any[] = [];
+    if (!curated && code !== 'HKPL') {
+      try {
+        const scorers = await getScorers(code);
+        liveAssists = scorers
+          .filter((s: any) => s.assists != null)
+          .sort((a: any, b: any) => (b.assists - a.assists) || ((b.goals ?? 0) - (a.goals ?? 0)));
+      } catch { /* 顯示未有數據提示 */ }
+    }
+    if (liveAssists.length > 0) {
+      body = (
+        <div className="rounded bg-white p-4 shadow-sm">
+          <p className="mb-3 text-xs text-amber-700">⚠️ 免費數據源未提供完整助攻榜；以下只列即時射手榜前 20 名球員的助攻數並按助攻排序，並非全聯賽助攻排名。</p>
+          <table className="w-full text-sm">
+            <thead><tr className="border-b text-left text-gray-500"><th className="py-2">#</th><th>球員</th><th>球隊</th><th>助攻</th><th>入球</th><th>出場</th></tr></thead>
+            <tbody>
+              {liveAssists.map((s: any, i: number) => (
+                <tr key={s.player.id} className="border-b">
+                  <td className="py-2">{i + 1}</td>
+                  <td><a href={`/players?id=${s.player.id}`} className="font-medium">{zhName(s.player.name) ?? s.player.name}{zhName(s.player.name) && <span className="ml-1 text-xs font-normal text-gray-400">{s.player.name}</span>}</a></td>
+                  <td><span className="flex items-center gap-2"><TeamCrest src={s.team?.crest} name={s.team?.name ?? ''} size={22} /><TeamName id={s.team?.id} name={s.team?.name} shortName={s.team?.shortName} /></span></td>
+                  <td className="tnum font-bold">{s.assists ?? '—'}</td>
+                  <td className="tnum">{s.goals ?? '—'}</td>
+                  <td className="tnum">{s.playedMatches ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs text-gray-500">即時數據，資料來源 football-data.org（射手榜前 20 名球員範圍內）。</p>
+        </div>
+      );
+    } else if (curated) {
       body = (
         <div className="rounded bg-white p-4 shadow-sm">
           <p className="mb-3 text-xs text-amber-700">⚠️ 免費數據源未提供助攻統計，以下為精選數據，僅供參考（非即時自動更新）。</p>

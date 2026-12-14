@@ -66,9 +66,19 @@ function leagueZh(code?: string | null): string | null {
   return zh === (code ?? '其他賽事') ? null : zh;
 }
 
-// 賽前分析：球隊近 5 場（勝 / 和 / 負圓點 + 逐場賽果，撳入嗰場詳情）。
+// 賽前分析：球隊近 5 場（勝 / 和 / 負圓點 + 近況總結 + 逐場賽果，撳入嗰場詳情）。
+// 總結（勝和負、入球、失球、零封）全部由同一批近 5 場賽果即場計出，唔另取數據、唔估算。
 function TeamForm({ team, recent }: { team: any; recent: any[] }) {
   const form = recent.map((r) => formLetter(r, team?.id));
+  let wins = 0, draws = 0, losses = 0, goalsFor = 0, goalsAgainst = 0, cleanSheets = 0;
+  for (const r of recent) {
+    const home = r.homeTeam?.id === team?.id;
+    const mine = (home ? r.score?.fullTime?.home : r.score?.fullTime?.away) ?? 0;
+    const theirs = (home ? r.score?.fullTime?.away : r.score?.fullTime?.home) ?? 0;
+    goalsFor += mine; goalsAgainst += theirs;
+    if (theirs === 0) cleanSheets++;
+    if (mine > theirs) wins++; else if (mine === theirs) draws++; else losses++;
+  }
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -83,6 +93,12 @@ function TeamForm({ team, recent }: { team: any; recent: any[] }) {
       {recent.length === 0 ? (
         <p className="text-sm text-gray-500">近 5 場：未有數據</p>
       ) : (
+        <>
+        <p className="mb-2 text-xs text-gray-500">
+          近 {recent.length} 場：<b className="text-primary">{wins} 勝</b> {draws} 和 <b className="text-live">{losses} 負</b>
+          {' · '}入 <span className="tnum font-bold">{goalsFor}</span> 失 <span className="tnum font-bold">{goalsAgainst}</span>
+          {' · '}零封 {cleanSheets} 場
+        </p>
         <ul className="space-y-1.5 text-sm">
           {recent.map((r: any) => {
             const opp = r.homeTeam?.id === team?.id ? r.awayTeam : r.homeTeam;
@@ -102,6 +118,7 @@ function TeamForm({ team, recent }: { team: any; recent: any[] }) {
             );
           })}
         </ul>
+        </>
       )}
     </div>
   );

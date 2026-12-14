@@ -4,6 +4,7 @@ import { zhName } from '@/lib/player-names';
 import { zhTeamName } from '@/lib/team-names';
 import { getStarPlayer } from '@/lib/star-players';
 import { hkDate } from '@/lib/time';
+import { competitionZh } from '@/lib/leagues';
 import TeamPicker from '@/components/TeamPicker';
 import TeamCrest from '@/components/TeamCrest';
 import TeamName from '@/components/TeamName';
@@ -127,7 +128,7 @@ export default async function PlayersPage({ searchParams }: { searchParams: { id
               ) : (
                 matches.slice(0, 10).map((m: any) => (
                   <div key={m.id} className="rounded bg-white p-3 text-sm shadow-sm">
-                    <div className="text-xs text-gray-500">{m.competition?.name} · 香港時間 {hkDate(m.utcDate)}</div>
+                    <div className="text-xs text-gray-500">{competitionZh(m.competition?.code, m.competition?.name)} · 香港時間 {hkDate(m.utcDate)}</div>
                     <div className="mt-1 flex items-center justify-between">
                       <span className="flex items-center gap-2"><TeamCrest src={m.homeTeam?.crest} name={m.homeTeam?.name ?? ''} size={20} /><TeamName id={m.homeTeam?.id} name={m.homeTeam?.name} shortName={m.homeTeam?.shortName} /></span>
                       <b>{m.score?.fullTime?.home ?? '-'} : {m.score?.fullTime?.away ?? '-'}</b>
