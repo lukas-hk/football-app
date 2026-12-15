@@ -1,6 +1,9 @@
 // 球隊中文名對照（香港繁體 / 香港媒體慣用譯名）。
 // 顯示格式：中文名為主，英文短名以細灰字顯示於旁。
-// 查閱順序：球隊編號 → 英文短名 → 英文全名 → 港超英文名。
+// 查閱順序：英文短名 → 英文全名 → 球隊編號 → 港超英文名。
+// 名稱優先於編號：API 回傳的名稱係事實來源，編號對照表萬一有誤
+// （例如 2026-12-15 發現 80 號誤標奧沙辛拿，實際為愛斯賓奴）
+// 都唔會將球隊顯示成另一隊。
 // 沒有對照的球隊一律顯示英文原名，切勿憑空翻譯。
 
 export type TeamNameInfo = { zh: string; en: string };
@@ -41,9 +44,9 @@ const BY_ID: Record<number, TeamNameInfo> = {
   77: { zh: '畢爾包', en: 'Athletic' },
   82: { zh: '基達菲', en: 'Getafe' },
   89: { zh: '馬略卡', en: 'Mallorca' },
-  80: { zh: '奧沙辛拿', en: 'Osasuna' },
+  79: { zh: '奧沙辛拿', en: 'Osasuna' },
+  80: { zh: '愛斯賓奴', en: 'Espanyol' },
   558: { zh: '切爾達', en: 'Celta' },
-  556: { zh: '愛斯賓奴', en: 'Espanyol' },
   546: { zh: '華歷簡奴', en: 'Rayo Vallecano' },
   555: { zh: '艾拉維斯', en: 'Alavés' },
   298: { zh: '赫羅納', en: 'Girona' },
@@ -240,6 +243,17 @@ const BY_NAME: Record<string, TeamNameInfo> = {
   'Pisa SC': { zh: '比薩', en: 'Pisa' },
   'Cremonese': { zh: '克雷莫納', en: 'Cremonese' },
   'US Cremonese': { zh: '克雷莫納', en: 'Cremonese' },
+  'Monza': { zh: '蒙沙', en: 'Monza' },
+  'AC Monza': { zh: '蒙沙', en: 'Monza' },
+  // 葡超（香港媒體慣用譯名，2026-12-15 補：比賽中心曾顯示英文原名）
+  'Benfica': { zh: '賓菲加', en: 'Benfica' },
+  'SL Benfica': { zh: '賓菲加', en: 'Benfica' },
+  'Braga': { zh: '布拉加', en: 'Braga' },
+  'SC Braga': { zh: '布拉加', en: 'Braga' },
+  'Porto': { zh: '波圖', en: 'Porto' },
+  'FC Porto': { zh: '波圖', en: 'Porto' },
+  'Sporting CP': { zh: '士砵亭', en: 'Sporting CP' },
+  'Sporting': { zh: '士砵亭', en: 'Sporting CP' },
   'PSG': { zh: '巴黎聖日耳門', en: 'PSG' },
   'Paris Saint-Germain': { zh: '巴黎聖日耳門', en: 'PSG' },
   'Marseille': { zh: '馬賽', en: 'Marseille' },
@@ -316,10 +330,11 @@ const BY_NAME: Record<string, TeamNameInfo> = {
 };
 
 export function zhTeamName(opts: { id?: number | null; name?: string | null; shortName?: string | null }): TeamNameInfo | null {
-  if (opts.id != null && BY_ID[opts.id]) return BY_ID[opts.id];
+  // 名稱優先：API 名稱與編號對照不一致時，以名稱為準，避免顯示錯隊。
   for (const key of [opts.shortName, opts.name]) {
     if (key && BY_NAME[key]) return BY_NAME[key];
   }
+  if (opts.id != null && BY_ID[opts.id]) return BY_ID[opts.id];
   return null;
 }
 
