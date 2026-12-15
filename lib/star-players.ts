@@ -30,6 +30,13 @@
 // 科頓／伊斯／基奧基尼斯／沙迪／古度斯），馬迪達 €30m、迪布尼 €8m
 // 為 Transfermarkt 現價（更新日期未能核實，留空）。
 
+// 2026-12-16 覆核：補回 12 月 13 日晚場（水晶宮 2–1 曼聯、
+// 拿玻里 1–1 AC米蘭、皇馬 5–0 奧沙辛拿）及 12 月 14 日侯城 2–0 熱刺；
+// 12 月 15 日無相關聯賽。身價按 Transfermarkt 2026 年 12 月 15 日
+// 西甲更新：耶馬 €250m、比寧咸 €200m、雲尼斯奧斯 €110m、
+// 麥巴比維持 €200m（多家媒體一致報導）。簡尼／梅斯亞拉缺陣拜仁
+// 12 月 13 日聯賽、耶馬缺陣巴塞同日聯賽，數字不變。
+
 export type SeasonStat = {
   season: string; // 例：2024/25
   team: string; // 球隊中文名
@@ -98,11 +105,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 110,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / Premier League 官網 / StatMuse',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '阿仙奴', 'Arsenal', 57, 25, 6, 10, null, null),
       season('2025/26', '阿仙奴', 'Arsenal', 57, 31, 7, 6, 2, 0),
-      season('2026/27', '阿仙奴', 'Arsenal', 57, 7, 3, 0, null, null),
+      season('2026/27', '阿仙奴', 'Arsenal', 57, 7, 3, 0, 0, 0),
     ],
   },
   {
@@ -149,7 +156,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 60,
     marketValueAsOf: '2026-12-09',
     source: 'Transfermarkt / Bundesliga 官網 / StatMuse',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '拜仁慕尼黑', 'Bayern', 5, 31, 26, 8, null, null),
       season('2025/26', '拜仁慕尼黑', 'Bayern', 5, 31, 36, 5, 1, 0),
@@ -163,14 +170,14 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '中場',
     heightCm: null,
     weightKg: null,
-    marketValueEurM: 160,
-    marketValueAsOf: '2026-08-23',
+    marketValueEurM: 200,
+    marketValueAsOf: '2026-12-15',
     source: 'Transfermarkt / FBref / FootyStats',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '皇家馬德里', 'Real Madrid', 86, 31, 9, 8, null, null),
       season('2025/26', '皇家馬德里', 'Real Madrid', 86, 28, 6, 4, 3, 0),
-      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 15, 5, 4, null, null),
+      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 16, 5, 6, null, null),
     ],
   },
   {
@@ -181,13 +188,13 @@ export const STAR_PLAYERS: StarPlayer[] = [
     heightCm: 180,
     weightKg: 75,
     marketValueEurM: 200,
-    marketValueAsOf: '2026-10-09',
+    marketValueAsOf: '2026-12-15',
     source: 'Transfermarkt / FBref / FootyStats',
-    asOf: '2026-12-10',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '皇家馬德里', 'Real Madrid', 86, 34, 31, 3, 3, 1),
       season('2025/26', '皇家馬德里', 'Real Madrid', 86, 31, 25, 5, 4, 0),
-      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 16, 14, 3, null, null),
+      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 17, 15, 3, 3, 0),
     ],
   },
   {
@@ -197,14 +204,14 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '左翼',
     heightCm: 176,
     weightKg: 73,
-    marketValueEurM: 130,
-    marketValueAsOf: '2026-10-09',
+    marketValueEurM: 110,
+    marketValueAsOf: '2026-12-15',
     source: 'Transfermarkt / StatMuse / TotalSportsHub',
-    asOf: '2026-12-10',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '皇家馬德里', 'Real Madrid', 86, 30, 11, 8, 8, 1),
       season('2025/26', '皇家馬德里', 'Real Madrid', 86, 36, 16, 5, 8, 0),
-      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 11, 2, 3, null, null),
+      season('2026/27', '皇家馬德里', 'Real Madrid', 86, 13, 3, 3, 2, 1),
     ],
   },
   {
@@ -214,10 +221,10 @@ export const STAR_PLAYERS: StarPlayer[] = [
     position: '右翼',
     heightCm: 183,
     weightKg: null, // 來源說法不一（72kg / 76kg），不作定論
-    marketValueEurM: 220,
-    marketValueAsOf: '2026-10-09',
+    marketValueEurM: 250,
+    marketValueAsOf: '2026-12-15',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-14',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '巴塞隆拿', 'Barcelona', 81, 35, 9, 13, null, null),
       season('2025/26', '巴塞隆拿', 'Barcelona', 81, 28, 16, 11, 1, 0),
@@ -234,7 +241,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 50,
     marketValueAsOf: '2026-12-09',
     source: 'Transfermarkt / FBref / FootyStats',
-    asOf: '2026-12-14',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '拜仁慕尼黑', 'Bayern', 5, 25, 12, 2, 3, 0),
       season('2025/26', '拜仁慕尼黑', 'Bayern', 5, 15, 3, 4, 1, 0),
@@ -251,11 +258,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 8,
     marketValueAsOf: null,
     source: 'StatMuse / FootyStats / TheStatsAPI',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '曼城', 'Man City', 65, 28, 4, 7, 2, 0),
       season('2025/26', '拿玻里', 'Napoli', 113, 18, 5, 2, 1, 0),
-      season('2026/27', '拿玻里', 'Napoli', 113, 12, 4, 1, null, null),
+      season('2026/27', '拿玻里', 'Napoli', 113, 13, 4, 2, 0, 0),
     ],
   },
   {
@@ -287,7 +294,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 15,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '利物浦', 'Liverpool', 64, 37, 3, 1, 5, 0),
       season('2025/26', '利物浦', 'Liverpool', 64, 38, 6, 0, 4, 0),
@@ -338,7 +345,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 80,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '法蘭克福', 'Frankfurt', 19, 33, 15, 8, 1, 0),
       season('2025/26', '利物浦', 'Liverpool', 64, 28, 11, 4, 0, 0),
@@ -441,7 +448,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 65,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '皇家蘇斯達', 'Real Sociedad', 92, 36, 2, 1, 5, 0),
       season('2025/26', '阿仙奴', 'Arsenal', 57, 38, 5, 1, 4, 0),
@@ -475,7 +482,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 65,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '曼城', 'Man City', 65, 28, 7, 2, 2, 0),
       season('2025/26', '曼城', 'Man City', 65, 33, 7, 5, 4, 0),
@@ -526,11 +533,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 35,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '曼聯', 'Man United', 66, 36, 8, 10, 5, 2),
       season('2025/26', '曼聯', 'Man United', 66, 35, 9, 21, 5, 0),
-      season('2026/27', '曼聯', 'Man United', 66, 13, 5, 4, 3, 0),
+      season('2026/27', '曼聯', 'Man United', 66, 14, 5, 4, 3, 0),
     ],
   },
   {
@@ -543,11 +550,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 75,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '賓福特', 'Brentford', 402, 38, 20, 7, 3, 0),
       season('2025/26', '曼聯', 'Man United', 66, 33, 11, 3, 4, 0),
-      season('2026/27', '曼聯', 'Man United', 66, 14, 4, 1, 2, 0),
+      season('2026/27', '曼聯', 'Man United', 66, 15, 5, 1, 3, 0),
     ],
   },
   {
@@ -560,7 +567,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 75,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '狼隊', 'Wolves', 76, 33, 15, 6, 4, 0),
       season('2025/26', '曼聯', 'Man United', 66, 33, 10, 2, 4, 0),
@@ -577,7 +584,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 75,
     marketValueAsOf: null, // 身價日期未能核實
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', 'RB 萊比錫', 'Leipzig', 17, 33, 13, 5, 2, 1),
       season('2025/26', '曼聯', 'Man United', 66, 30, 11, 1, 2, 0),
@@ -628,7 +635,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 100,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '白禮頓', 'Brighton', 397, 27, 10, 6, 4, 1),
       season('2025/26', '車路士', 'Chelsea', 61, 35, 15, 5, 5, 0),
@@ -663,11 +670,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 45,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '韋斯咸', 'West Ham', 563, 32, 5, 3, 2, 1),
       season('2025/26', '熱刺', 'Tottenham', 73, 19, 2, 5, 3, 0),
-      season('2026/27', '熱刺', 'Tottenham', 73, 13, 1, 3, 1, 0),
+      season('2026/27', '熱刺', 'Tottenham', 73, 14, 1, 3, 1, 0),
     ],
   },
   {
@@ -680,11 +687,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 17,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-14',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '熱刺', 'Tottenham', 73, 31, 9, 7, 6, 0),
       season('2025/26', '熱刺', 'Tottenham', 73, 3, 0, 0, 0, 0), // 前十字韌帶重傷，大部分賽季缺陣
-      season('2026/27', '熱刺', 'Tottenham', 73, 9, 3, 0, 2, 0),
+      season('2026/27', '熱刺', 'Tottenham', 73, 10, 3, 0, 2, 0),
     ],
   },
   {
@@ -697,11 +704,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 27,
     marketValueAsOf: null, // 身價日期未能核實
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '熱刺', 'Tottenham', 73, 27, 9, 3, 0, 0),
       season('2025/26', '熱刺', 'Tottenham', 73, 15, 3, 0, 1, 0),
-      season('2026/27', '熱刺', 'Tottenham', 73, 13, 2, 1, 1, 0),
+      season('2026/27', '熱刺', 'Tottenham', 73, 14, 2, 1, 1, 0),
     ],
   },
   {
@@ -748,11 +755,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 30,
     marketValueAsOf: null, // 身價日期未能核實
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-12',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '水晶宮', 'Crystal Palace', 354, 37, 14, 2, 2, 0),
       season('2025/26', '水晶宮', 'Crystal Palace', 354, 32, 12, 0, 2, 0),
-      season('2026/27', '水晶宮', 'Crystal Palace', 354, 6, 3, 0, 0, 1),
+      season('2026/27', '水晶宮', 'Crystal Palace', 354, 7, 5, 0, 0, 1),
     ],
   },
   {
@@ -765,11 +772,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 75,
     marketValueAsOf: '2026-10-07',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '水晶宮', 'Crystal Palace', 354, 20, 0, 2, 2, 0),
       season('2025/26', '水晶宮', 'Crystal Palace', 354, 34, 1, 5, null, 1), // 黃牌 5 張或 6 張，來源不一
-      season('2026/27', '水晶宮', 'Crystal Palace', 354, 13, 1, 1, 3, 0),
+      season('2026/27', '水晶宮', 'Crystal Palace', 354, 14, 1, 1, 3, 0),
     ],
   },
   {
@@ -782,7 +789,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 22,
     marketValueAsOf: '2026-06-03',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '白禮頓', 'Brighton', 397, 36, 10, 4, 1, 0),
       season('2025/26', '白禮頓', 'Brighton', 397, 25, 3, 1, 5, 0),
@@ -953,11 +960,11 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 7,
     marketValueAsOf: null, // 身價日期未能核實
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-14',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '拉斯帕爾馬斯', 'Las Palmas', 0, 34, 3, 6, 3, 0),
       season('2025/26', '侯城', 'Hull City', 322, 39, 18, 7, 9, 0),
-      season('2026/27', '侯城', 'Hull City', 322, 13, 6, 3, 5, 0),
+      season('2026/27', '侯城', 'Hull City', 322, 14, 7, 3, 6, 0),
     ],
   },
   {
@@ -970,7 +977,7 @@ export const STAR_PLAYERS: StarPlayer[] = [
     marketValueEurM: 20,
     marketValueAsOf: '2026-05',
     source: 'Transfermarkt / FBref',
-    asOf: '2026-12-08',
+    asOf: '2026-12-16',
     seasons: [
       season('2024/25', '阿士東維拉', 'Aston Villa', 58, 11, 0, 0, 4, 1),
       season('2024/25', '葉士域治', 'Ipswich', 349, 10, 2, 0, 1, 0),
